@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>MADAEF-BLVS CSV converter</title>
-<meta name="claude:search" content="A converter that turns a monthly general ledger export in Excel into the semicolon-separated CSV used for accounting integration. You drop the ledger export or a prepared integration file, answer the few choices the corrections need, read the control totals, and save the integration workbook and the CSV. A second drop zone compares the result with a CSV made by another program. It also lists the correction rules, the rule for each CSV column and the lookup tables. Pale green ledger paper look with a tractor-feed printout preview. Also called a GL to CSV converter.">
+<title>Convertisseur CSV MADAEF-BLVS</title>
+<meta name="claude:search" content="Convertisseur qui transforme l’export mensuel du grand livre (GL) au format Excel en CSV à points-virgules pour l’intégration comptable. On dépose l’export ou un fichier d’intégration déjà préparé, on répond aux questions des corrections, on lit les chiffres de contrôle, puis on enregistre le fichier d’intégration Excel et le CSV ; une seconde zone compare le résultat avec un CSV existant. La page donne aussi les règles de correction et les tables de correspondance. Aspect papier listing vert pâle, avec un aperçu à bandes perforées ; aussi appelé convertisseur GL vers CSV.">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap" rel="stylesheet">
 <style>
 /* Plan: green-bar ledger paper. A quiet page with one loud object, the CSV shown as a tractor-feed printout. Single left-aligned column; figures and codes in mono. */
@@ -38,9 +38,9 @@ h1{font-size:clamp(2.3rem,6vw,3.5rem);letter-spacing:-.01em}
 .lede{font-size:1.1rem;color:var(--muted)}
 </style>
 <header class="top">
-  <p class="kicker">Navision export &rarr; corrections &rarr; integration file &rarr; CSV</p>
-  <h1>MADAEF-BLVS CSV converter</h1>
-  <p class="lede">Drop the month's GL export from Navision. The page makes the corrections, the 10-column integration file and the semicolon CSV for MADAEF, establishment BLVS. The file is read here in your browser. This page does not send it anywhere.</p>
+  <p class="kicker">Export Navision &rarr; corrections &rarr; fichier d’intégration &rarr; CSV</p>
+  <h1>Convertisseur CSV MADAEF-BLVS</h1>
+  <p class="lede">Déposez l’export du GL du mois, tiré de Navision. La page fait les corrections, le fichier d’intégration à 10 colonnes et le CSV à points-virgules pour MADAEF, établissement BLVS. Le fichier est lu ici, dans votre navigateur. Cette page ne l’envoie nulle part.</p>
 </header>
 
 <style>
@@ -108,9 +108,6 @@ button{font:600 1rem var(--body);cursor:pointer}
 .panel{display:flex;flex-direction:column;gap:12px;min-width:0}
 .needs.done{border-left-color:var(--rule)}
 .ask{display:flex;flex-direction:column;gap:8px;min-width:0}
-.choice{display:flex;flex-direction:column;gap:8px}
-.choice label{display:flex;align-items:baseline;gap:10px;cursor:pointer;max-width:84ch}
-.choice input{accent-color:var(--accent);flex:none}
 .field.pick{width:auto}
 .field.long{width:100%;min-width:22ch;max-width:44ch}
 .printout{position:relative;background:var(--sheet);border:1px solid var(--rule);padding:0 26px;min-width:0}
@@ -124,14 +121,15 @@ button{font:600 1rem var(--body);cursor:pointer}
 .feed-in>.head{font-weight:500}
 .feed-in>.more{color:var(--muted);font-style:italic}
 .feed.new .feed-in{animation:feed .45s cubic-bezier(.2,.7,.2,1)}
+.feed.whole{white-space:pre-wrap;overflow-wrap:anywhere}
 @keyframes feed{from{transform:translateY(22px)}to{transform:none}}
 </style>
 <section id="convert" aria-labelledby="h-convert">
-  <h2 id="h-convert">Convert</h2>
+  <h2 id="h-convert">Convertir</h2>
   <label class="drop" id="drop-xlsx" for="file-xlsx">
     <input type="file" id="file-xlsx" accept=".xlsx,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
-    <span class="drop-title">Drop the month's Excel file here</span>
-    <span class="drop-sub">Or click to choose it. The full export from Navision is corrected first, then converted. A 10-column integration file that is already prepared is converted as it is.</span>
+    <span class="drop-title">Déposez ici le fichier Excel du mois</span>
+    <span class="drop-sub">Ou cliquez pour le choisir. L’export complet de Navision est d’abord corrigé, puis converti. Un fichier d’intégration à 10 colonnes déjà préparé est converti sans refaire ses corrections.</span>
   </label>
   <div class="progress" id="progress" hidden><span class="track"><i id="progress-fill"></i></span><span id="progress-text"></span></div>
   <div class="alert" id="error" role="alert" hidden></div>
@@ -143,12 +141,12 @@ button{font:600 1rem var(--body);cursor:pointer}
 .cmp h3{font-size:1rem;margin-bottom:6px}
 </style>
 <section id="check" aria-labelledby="h-check">
-  <h2 id="h-check">Check against the existing program</h2>
-  <p>Drop a CSV that the existing program made for the same month. The page tells you whether the two files are the same, byte for byte, and shows the lines that differ if they are not.</p>
+  <h2 id="h-check">Comparer avec le programme actuel</h2>
+  <p>Déposez un CSV que le programme actuel a fait pour le même mois. La page dit si les deux fichiers sont les mêmes et, sinon, montre les lignes qui diffèrent. Elle applique d’abord à l’autre fichier les deux règles que le programme actuel n’a pas : aucune ligne sans montant, et le préfixe <code>BLVS-BLVS-</code> devant chaque section.</p>
   <label class="drop" id="drop-ref" for="file-ref">
     <input type="file" id="file-ref" accept=".csv,text/csv,text/plain">
-    <span class="drop-title">Drop the existing CSV here</span>
-    <span class="drop-sub">Optional. Useful for the first months, while you run both side by side.</span>
+    <span class="drop-title">Déposez ici le CSV existant</span>
+    <span class="drop-sub">Facultatif. Utile les premiers mois, tant que vous faites tourner les deux en parallèle.</span>
   </label>
   <div class="result" id="check-result" aria-live="polite" hidden></div>
 </section>
@@ -172,23 +170,24 @@ button{font:600 1rem var(--body);cursor:pointer}
 .fig{display:flex;flex-direction:column;gap:8px;min-width:0}
 </style>
 <section id="how" aria-labelledby="h-how">
-  <h2 id="h-how">How it works</h2>
-  <h3>First, the corrections to the export</h3>
-  <p>The export from Navision has 37 columns and comes as the ledger holds it. The same corrections are made to it each month. They were worked out from the August 2026 files: applied to that export they change the same 3&#8239;172 cells as the hand-corrected copy, and with the choices made that month they give the integration file cell for cell.</p>
+  <h2 id="h-how">Comment ça marche</h2>
+  <h3>D’abord, les corrections de l’export</h3>
+  <p>L’export de Navision compte 37 colonnes et arrive tel que le grand livre le tient. Les mêmes corrections y sont faites chaque mois. Elles ont été établies sur les fichiers d’août 2026 : appliquées à cet export, elles corrigent les mêmes 3&#8239;172 cellules que la copie corrigée à la main et, avec les choix faits ce mois-là, donnent le fichier d’intégration, cellule pour cellule. Seule différence, voulue : le préfixe devant chaque section.</p>
   <ul class="notes">
-    <li><b>Cost centre only on classes 6 and 7.</b> When <code>Nº Cuenta Alt.</code> starts with another digit, <code>Código Centro de Coste</code> is emptied.</li>
-    <li><b>Three cost centres are renamed.</b> <code>ECCH-ASMN</code> and <code>CUCH-ASMN</code> become <code>RTCH-ASMN</code>, and <code>LOCH-ASMN</code> becomes <code>ODCH-ASMN</code>, as in your files since October 2025 except September 2026. A code the page does not know, such as <code>BACH-ASMN</code>, is put to you.</li>
-    <li><b>No class 6 or 7 line without a cost centre.</b> An empty one takes the cost centre the account has on its other lines. If those differ, the page asks.</li>
-    <li><b>No counterparty code on bank accounts.</b> When <code>Nº Cuenta Alt.</code> starts with 5141 or 5115, <code>Cód. procedencia mov.</code> is emptied. Cash desks and clearing accounts keep theirs.</li>
-    <li><b>Descriptions.</b> A line without one is shown to you, and you can type it.</li>
-    <li><b>Sections with or without the prefix.</b> <code>BLVS-BLVS-RTCH-ASMN</code> or <code>RTCH-ASMN</code>. Your files carry the prefix from October 2025 to June 2026 and in October and November 2026, and do not from July to September 2026 or before October 2025. The page asks once and remembers.</li>
-    <li><b>Ten columns.</b> The totals line is left out and ten columns are kept, in this order: Fecha registro, Nº cuenta, Nº Cuenta Alt., Descripción, Importe debe, Importe haber, Código Centro de Coste, Cód. origen, Cód. procedencia mov., Nº asiento. That is the integration file.</li>
+    <li><b>Aucune ligne sans montant.</b> Une ligne dont le montant est nul est retirée en entier : ni débit ni crédit, ou un montant qui s’arrondit à 0,00. Elle n’est ni dans le fichier d’intégration ni dans le CSV.</li>
+    <li><b>Section analytique sur les classes 6 et 7 seulement.</b> Quand <code>Nº Cuenta Alt.</code> commence par un autre chiffre, <code>Código Centro de Coste</code> est vidé.</li>
+    <li><b>Trois sections changent de code.</b> <code>ECCH-ASMN</code> et <code>CUCH-ASMN</code> deviennent <code>RTCH-ASMN</code>, et <code>LOCH-ASMN</code> devient <code>ODCH-ASMN</code>, comme dans vos fichiers depuis octobre 2025, sauf septembre 2026. Un code que la page ne connaît pas, comme <code>BACH-ASMN</code>, vous est soumis.</li>
+    <li><b>Pas de ligne des classes 6 et 7 sans section.</b> Une cellule vide prend la section que le compte porte sur ses autres lignes. Si elles diffèrent, la page vous demande.</li>
+    <li><b>Le préfixe devant chaque section.</b> <code>ADMI-ASMN</code> s’écrit <code>BLVS-BLVS-ADMI-ASMN</code>. Une section qui porte déjà le préfixe reste telle quelle. Vos fichiers le portaient d’octobre 2025 à juin 2026 et en octobre et novembre 2026, mais pas de juillet à septembre 2026.</li>
+    <li><b>Pas de code tiers sur les comptes de banque.</b> Quand <code>Nº Cuenta Alt.</code> commence par 5141 ou 5115, <code>Cód. procedencia mov.</code> est vidé. Les caisses et les comptes d’attente gardent le leur.</li>
+    <li><b>Libellés.</b> Une ligne sans libellé vous est montrée, et vous pouvez le saisir.</li>
+    <li><b>Dix colonnes.</b> La ligne de totaux est écartée et dix colonnes sont gardées, dans cet ordre : Fecha registro, Nº cuenta, Nº Cuenta Alt., Descripción, Importe debe, Importe haber, Código Centro de Coste, Cód. origen, Cód. procedencia mov., Nº asiento. C’est le fichier d’intégration.</li>
   </ul>
-  <h3>Then, one CSV line per row</h3>
-  <p>Each row of the integration file becomes one CSV line. The rules rebuild the CSV byte for byte for both months where the integration file and the CSV are at hand: October 2026 (12&#8239;761 lines) and August 2026 (26&#8239;464 lines).</p>
-  <p>They were then checked against the files the existing program made from June 2019 to November 2026. Of 1&#8239;014&#8239;377 lines in 110 complete files, 1&#8239;014&#8239;243 come out identical. The other 134 are accounted for: the program wrote <code>ERR:</code> for accounts it did not know yet, two accounts went to another P account at the time, and one amount lost a decimal. For those months only the CSV exists, so this confirms the format, the tables and the order, not the reading of the Excel file.</p>
+  <h3>Ensuite, une ligne de CSV par ligne Excel</h3>
+  <p>Chaque ligne du fichier d’intégration donne une ligne du CSV. Pour octobre 2026 (12&#8239;761 lignes), le CSV de la page est celui du programme actuel, octet pour octet. Pour août 2026 (26&#8239;464 lignes), il l’est aussi, au préfixe près : les 1&#8239;294 sections de ce mois-là ne le portaient pas, et rien d’autre ne change. Aucun de ces deux mois ne contient de ligne sans montant.</p>
+  <p>Les règles ont ensuite été vérifiées sur les fichiers que le programme actuel a faits de juin 2019 à novembre 2026 : 110 fichiers complets, 1&#8239;014&#8239;377 lignes. Les 2&#8239;258 lignes sans montant, réparties sur 16 fichiers, sont retirées. Des 1&#8239;012&#8239;119 lignes restantes, 1&#8239;011&#8239;985 sortent identiques, au préfixe près. Les 134 autres sont expliquées : le programme avait écrit <code>ERR:</code> pour des comptes qu’il ne connaissait pas encore, deux comptes allaient alors vers un autre compte P, et un montant avait perdu une décimale. Pour ces mois-là, seul le CSV existe : cela confirme le format, les tables et l’ordre, pas la lecture du fichier Excel.</p>
   <div class="fig">
-    <span class="cap">Made-up example: one Excel row</span>
+    <span class="cap">Exemple inventé : une ligne Excel</span>
     <div class="xrow">
       <div class="xcell" data-k="date" tabindex="0"><b>Fecha registro</b><span>15/10/2026</span></div>
       <div class="xcell off"><b>Nº cuenta</b><span>6010012</span></div>
@@ -196,93 +195,94 @@ button{font:600 1rem var(--body);cursor:pointer}
       <div class="xcell" data-k="label" tabindex="0"><b>Descripción</b><span>Factura 2026-0142 - EXEMPLE SARL</span></div>
       <div class="xcell" data-k="amount" tabindex="0"><b>Importe debe</b><span>1 250,00</span></div>
       <div class="xcell" data-k="amount" tabindex="0"><b>Importe haber</b><span></span></div>
-      <div class="xcell" data-k="section" tabindex="0"><b>Código Centro de Coste</b><span>BLVS-BLVS-RTCH-ASMN</span></div>
+      <div class="xcell" data-k="section" tabindex="0"><b>Código Centro de Coste</b><span>RTCH-ASMN</span></div>
       <div class="xcell" data-k="source" tabindex="0"><b>Cód. origen</b><span>COMPRAS</span></div>
       <div class="xcell" data-k="tiers" tabindex="0"><b>Cód. procedencia mov.</b><span>40001234</span></div>
       <div class="xcell" data-k="piece" tabindex="0"><b>Nº asiento</b><span>304512</span></div>
     </div>
   </div>
   <div class="fig">
-    <span class="cap">The CSV line it becomes</span>
-    <div class="printout"><div class="feed"><div class="feed-in"><div><span class="lk" data-k="source">ACH </span>;<span data-k="piece">304512</span>;<span data-k="date">15/10/2026</span>;<span class="fx">MADAEF</span>;<span class="fx">BLVS</span>;<span class="lk" data-k="g">61210000</span>;;<span data-k="label">Factura 2026-0142 - EXEMPLE SARL                  </span>;;;<span data-k="amount">1250.00</span>;<span data-k="amount">D</span>;;;<span class="fx">MADAEF</span>;<span data-k="section">BLVS-BLVS-RTCH-ASMN</span>;<span data-k="g">61212000</span>;<span data-k="tiers">40001234</span></div></div></div></div>
+    <span class="cap">La ligne de CSV qu’elle donne</span>
+    <div class="printout"><div class="feed whole"><div class="feed-in"><div><span class="lk" data-k="source">ACH </span>;<span data-k="piece">304512</span>;<span data-k="date">15/10/2026</span>;<span class="fx">MADAEF</span>;<span class="fx">BLVS</span>;<span class="lk" data-k="g">61210000</span>;;<span data-k="label">Factura 2026-0142 - EXEMPLE SARL                  </span>;;;<span data-k="amount">1250.00</span>;<span data-k="amount">D</span>;;;<span class="fx">MADAEF</span>;<span data-k="section"><span class="fx">BLVS-BLVS-</span>RTCH-ASMN</span>;<span data-k="g">61212000</span>;<span data-k="tiers">40001234</span></div></div></div></div>
     <ul class="legend">
-      <li><b>304512</b> copied from the Excel row</li>
-      <li><b class="lk">ACH</b> looked up in a table below</li>
-      <li><b class="fx">MADAEF</b> always the same</li>
-      <li>Point at a cell to see where it lands.</li>
+      <li><b>304512</b> copié de la ligne Excel</li>
+      <li><b class="lk">ACH</b> pris dans une table ci-dessous</li>
+      <li><b class="fx">MADAEF</b> toujours le même</li>
+      <li>Pointez une cellule pour voir où elle arrive.</li>
     </ul>
   </div>
   <div class="scroll">
     <table class="tbl">
-      <thead><tr><th class="r">#</th><th>CSV column</th><th>Filled with</th></tr></thead>
+      <thead><tr><th class="r">#</th><th>Colonne du CSV</th><th>Contenu</th></tr></thead>
       <tbody>
-        <tr><td class="r num">1</td><td>Code journal</td><td>The journal for <code>Cód. origen</code>, from the journal table, padded with spaces to 4 characters.</td></tr>
-        <tr><td class="r num">2</td><td>N°pièce</td><td><code>Nº asiento</code>, unchanged.</td></tr>
-        <tr><td class="r num">3</td><td>Date de pièce</td><td><code>Fecha registro</code>, written dd/mm/yyyy.</td></tr>
-        <tr><td class="r num">4</td><td>Société</td><td>Always <code>MADAEF</code>.</td></tr>
-        <tr><td class="r num">5</td><td>Etablissement</td><td>Always <code>BLVS</code>.</td></tr>
-        <tr><td class="r num">6</td><td>N°compte général P*</td><td>The P account for <code>Nº Cuenta Alt.</code>, from the account table. The Excel file does not contain it.</td></tr>
-        <tr><td class="r num">7</td><td>N°compte tiers P*</td><td><code>CL9999</code> when the P account is 34210000, <code>FR99999</code> when it is 44110000 or 44172000, <code>TD99999</code> when it is 34880000 or 44880000, otherwise empty.</td></tr>
-        <tr><td class="r num">8</td><td>Libellé écritures</td><td><code>Descripción</code>, cut at 50 characters and padded with spaces to exactly 50.</td></tr>
-        <tr><td class="r num">9</td><td>Mode de règlement</td><td>Empty.</td></tr>
-        <tr><td class="r num">10</td><td>Date d'échéance</td><td>Empty.</td></tr>
-        <tr><td class="r num">11</td><td>Montant</td><td><code>Importe debe</code> or <code>Importe haber</code>, whichever is filled, with 2 decimals and a dot. A row with no amount gives <code>0.00</code>. A negative amount keeps its minus sign.</td></tr>
-        <tr><td class="r num">12</td><td>Sens</td><td><code>D</code> when the amount is in <code>Importe debe</code>, otherwise <code>C</code>.</td></tr>
-        <tr><td class="r num">13</td><td>Code lettrage</td><td>Empty.</td></tr>
-        <tr><td class="r num">14</td><td>Type de pièce</td><td>Empty.</td></tr>
-        <tr><td class="r num">15</td><td>Axe Analytique</td><td>Always <code>MADAEF</code>.</td></tr>
-        <tr><td class="r num">16</td><td>Section Analytique</td><td><code>Código Centro de Coste</code>, unchanged.</td></tr>
-        <tr><td class="r num">17</td><td>N°Compte Général G**</td><td><code>Nº Cuenta Alt.</code>, unchanged.</td></tr>
-        <tr><td class="r num">18</td><td>N°compte tiers G**</td><td><code>Cód. procedencia mov.</code>, unchanged.</td></tr>
+        <tr><td class="r num">1</td><td>Code journal</td><td>Le journal du <code>Cód. origen</code>, pris dans la table des journaux et complété par des espaces jusqu’à 4 caractères.</td></tr>
+        <tr><td class="r num">2</td><td>N°pièce</td><td><code>Nº asiento</code>, tel quel.</td></tr>
+        <tr><td class="r num">3</td><td>Date de pièce</td><td><code>Fecha registro</code>, écrite jj/mm/aaaa.</td></tr>
+        <tr><td class="r num">4</td><td>Société</td><td>Toujours <code>MADAEF</code>.</td></tr>
+        <tr><td class="r num">5</td><td>Etablissement</td><td>Toujours <code>BLVS</code>.</td></tr>
+        <tr><td class="r num">6</td><td>N°compte général P*</td><td>Le compte P du <code>Nº Cuenta Alt.</code>, pris dans la table des comptes. Le fichier Excel ne le contient pas.</td></tr>
+        <tr><td class="r num">7</td><td>N°compte tiers P*</td><td><code>CL9999</code> quand le compte P est 34210000, <code>FR99999</code> quand c’est 44110000 ou 44172000, <code>TD99999</code> quand c’est 34880000 ou 44880000, vide sinon.</td></tr>
+        <tr><td class="r num">8</td><td>Libellé écritures</td><td><code>Descripción</code>, coupé à 50 caractères et complété par des espaces jusqu’à 50 exactement.</td></tr>
+        <tr><td class="r num">9</td><td>Mode de règlement</td><td>Vide.</td></tr>
+        <tr><td class="r num">10</td><td>Date d'échéance</td><td>Vide.</td></tr>
+        <tr><td class="r num">11</td><td>Montant</td><td><code>Importe debe</code> ou <code>Importe haber</code>, celui des deux qui est rempli, avec 2 décimales et un point. Une ligne dont le montant est nul n’est pas écrite. Un montant négatif garde son signe moins.</td></tr>
+        <tr><td class="r num">12</td><td>Sens</td><td><code>D</code> quand le montant est dans <code>Importe debe</code>, <code>C</code> sinon.</td></tr>
+        <tr><td class="r num">13</td><td>Code lettrage</td><td>Vide.</td></tr>
+        <tr><td class="r num">14</td><td>Type de pièce</td><td>Vide.</td></tr>
+        <tr><td class="r num">15</td><td>Axe Analytique</td><td>Toujours <code>MADAEF</code>.</td></tr>
+        <tr><td class="r num">16</td><td>Section Analytique</td><td><code>Código Centro de Coste</code>, précédé de <code>BLVS-BLVS-</code> s’il ne le porte pas déjà. Vide quand la cellule est vide.</td></tr>
+        <tr><td class="r num">17</td><td>N°Compte Général G**</td><td><code>Nº Cuenta Alt.</code>, tel quel.</td></tr>
+        <tr><td class="r num">18</td><td>N°compte tiers G**</td><td><code>Cód. procedencia mov.</code>, tel quel.</td></tr>
       </tbody>
     </table>
   </div>
   <ul class="notes">
-    <li><b>Order of the lines.</b> By date, then by <code>Cód. origen</code> (blank first, then A to Z), then by <code>Nº asiento</code>, then by <code>Nº Cuenta Alt.</code> Lines that tie keep the order they have in the Excel sheet.</li>
-    <li><b>File format.</b> One header line, fields separated by semicolons, Windows-1252 (ANSI) encoding, Windows line ends. The name follows your 2026 files: <code>MADAEF-BLVS-</code>, the month without a leading zero, the year, as in <code>MADAEF-BLVS-82026.csv</code>.</li>
-    <li><b>Unknown account or Cód. origen.</b> The existing program writes <code>ERR:</code> and the value into the file and carries on. This page stops and asks you instead.</li>
-    <li><b>Not used.</b> The Navision account in <code>Nº cuenta</code> does not go into the CSV.</li>
+    <li><b>Ordre des lignes.</b> Par date, puis par <code>Cód. origen</code> (vide d’abord, puis de A à Z), puis par <code>Nº asiento</code>, puis par <code>Nº Cuenta Alt.</code> Les lignes à égalité gardent l’ordre de la feuille Excel.</li>
+    <li><b>Format du fichier.</b> Une ligne d’en-tête, des champs séparés par des points-virgules, encodage Windows-1252 (ANSI), fins de ligne Windows. Le nom suit vos fichiers de 2026 : <code>MADAEF-BLVS-</code>, le mois sans zéro devant, puis l’année, comme dans <code>MADAEF-BLVS-82026.csv</code>.</li>
+    <li><b>Compte ou Cód. origen inconnu.</b> Le programme actuel écrit <code>ERR:</code> suivi de la valeur dans le fichier, et continue. Cette page s’arrête et vous demande.</li>
+    <li><b>Non utilisé.</b> Le compte Navision de <code>Nº cuenta</code> ne va pas dans le CSV.</li>
   </ul>
 </section>
 
 <style>
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:28px;align-items:start}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start}
+#recodes-body .mono,#journals-body .mono,.nb{white-space:nowrap}
 @media (max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
 .two>div{display:flex;flex-direction:column;gap:12px;min-width:0}
 .tall{max-height:460px}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
 </style>
 <section id="tables" aria-labelledby="h-tables">
-  <h2 id="h-tables">Lookup tables</h2>
-  <p>These tables are not in the Excel file. The journals and accounts were rebuilt from the files the existing program made from June 2019 to November 2026, so they hold every account that moved in those years, with the last month each one was seen. The cost centres come from the August 2026 corrections. When a new code turns up, the page stops and asks you for it.</p>
+  <h2 id="h-tables">Tables de correspondance</h2>
+  <p>Ces tables ne sont pas dans le fichier Excel. Les journaux et les comptes ont été reconstitués à partir des fichiers que le programme actuel a faits de juin 2019 à novembre 2026 : ils contiennent donc tous les comptes mouvementés pendant ces années, avec le dernier mois où chacun a été vu. Les sections viennent des corrections d’août 2026. Quand un nouveau code apparaît, la page s’arrête et vous le demande.</p>
   <div class="two">
     <div>
-      <h3>Journal codes</h3>
+      <h3>Codes journaux</h3>
       <div class="scroll">
         <table class="tbl">
           <thead><tr><th>Cód. origen</th><th>Code journal</th><th></th></tr></thead>
           <tbody id="journals-body"></tbody>
         </table>
       </div>
-      <p class="quiet">LIQVENTA and DESLIQ. were not in the October 2026 file. In the past files the program first wrote them as <code>ERR:</code>, then as CLT in the corrected run of the same month.</p>
-      <h3>Cost centres</h3>
+      <p class="quiet">LIQVENTA et DESLIQ. n’étaient pas dans le fichier d’octobre 2026. Dans les anciens fichiers, le programme les a d’abord écrits <code>ERR:</code>, puis CLT dans la version corrigée du même mois.</p>
+      <h3>Sections analytiques</h3>
       <div class="scroll">
         <table class="tbl">
-          <thead><tr><th>In the export</th><th>Written as</th><th></th></tr></thead>
+          <thead><tr><th>Dans l’export</th><th>Écrite</th><th></th></tr></thead>
           <tbody id="recodes-body"></tbody>
         </table>
       </div>
       <p class="quiet" id="departments-note"></p>
     </div>
     <div>
-      <h3>Accounts</h3>
+      <h3>Comptes</h3>
       <div class="bar">
-        <input class="field wide" id="filter-accounts" type="search" placeholder="Filter by account number" aria-label="Filter the account table by account number">
+        <input class="field wide" id="filter-accounts" type="search" placeholder="Filtrer par numéro de compte" aria-label="Filtrer la table des comptes par numéro de compte">
         <span class="quiet" id="accounts-count"></span>
       </div>
       <div class="scroll tall">
         <table class="tbl">
-          <thead><tr><th>G account<br>Nº Cuenta Alt.</th><th>P account</th><th>Tiers P</th><th>Navision<br>Nº cuenta</th><th>Last<br>seen</th><th></th></tr></thead>
+          <thead><tr><th>Compte G<br>Nº Cuenta Alt.</th><th>Compte P</th><th>Tiers P</th><th>Navision<br>Nº cuenta</th><th>Vu en<br>dernier</th><th></th></tr></thead>
           <tbody id="accounts-body"></tbody>
         </table>
       </div>
@@ -615,23 +615,23 @@ const Engine = (() => {
 
   async function zipDirectory(blob) {
     const head = new Uint8Array(await blob.slice(0, 4).arrayBuffer());
-    if (head[0] === 0xD0 && head[1] === 0xCF) throw fail('This is an old-format .xls file or a password-protected workbook. Open it in Excel, save it as an .xlsx file without a password, and drop that file.');
-    if (!(head[0] === 0x50 && head[1] === 0x4B)) throw fail('This file is not an Excel workbook (.xlsx). Drop the GL export saved as .xlsx.');
+    if (head[0] === 0xD0 && head[1] === 0xCF) throw fail('Ce fichier est un ancien .xls ou un classeur protégé par mot de passe. Ouvrez-le dans Excel, enregistrez-le au format .xlsx sans mot de passe, puis déposez ce nouveau fichier.');
+    if (!(head[0] === 0x50 && head[1] === 0x4B)) throw fail('Ce fichier n’est pas un classeur Excel (.xlsx). Déposez l’export du GL enregistré en .xlsx.');
     const size = blob.size, tailLen = Math.min(size, 65557);
     const tail = new Uint8Array(await blob.slice(size - tailLen).arrayBuffer());
     let at = -1;
     for (let i = tail.length - 22; i >= 0; i--) {
       if (tail[i] === 0x50 && tail[i + 1] === 0x4B && tail[i + 2] === 5 && tail[i + 3] === 6) { at = i; break; }
     }
-    if (at < 0) throw fail('The workbook is damaged or incomplete: its list of contents is missing. Save it again from Excel and retry.');
+    if (at < 0) throw fail('Le classeur est abîmé ou incomplet : sa table des matières est absente. Enregistrez-le de nouveau depuis Excel et réessayez.');
     const dv = new DataView(tail.buffer, tail.byteOffset, tail.byteLength);
     const count = dv.getUint16(at + 10, true), cdSize = dv.getUint32(at + 12, true), cdOffset = dv.getUint32(at + 16, true);
-    if (count === 0xFFFF || cdOffset === 0xFFFFFFFF) throw fail('This workbook is too large for this page (over 4 GB when unpacked).');
+    if (count === 0xFFFF || cdOffset === 0xFFFFFFFF) throw fail('Ce classeur est trop volumineux pour cette page (plus de 4 Go une fois décompressé).');
     const cd = new Uint8Array(await blob.slice(cdOffset, cdOffset + cdSize).arrayBuffer());
     const cv = new DataView(cd.buffer), names = new TextDecoder(), entries = new Map();
     let q = 0;
     for (let i = 0; i < count; i++) {
-      if (q + 46 > cd.length || cv.getUint32(q, true) !== 0x02014B50) throw fail('The workbook is damaged: its list of contents cannot be read. Save it again from Excel and retry.');
+      if (q + 46 > cd.length || cv.getUint32(q, true) !== 0x02014B50) throw fail('Le classeur est abîmé : sa table des matières est illisible. Enregistrez-le de nouveau depuis Excel et réessayez.');
       const nameLen = cv.getUint16(q + 28, true), extraLen = cv.getUint16(q + 30, true), commentLen = cv.getUint16(q + 32, true);
       const name = names.decode(cd.subarray(q + 46, q + 46 + nameLen)).replace(/\\/g, '/').replace(/^\//, '');
       entries.set(name.toLowerCase(), { method: cv.getUint16(q + 10, true), packed: cv.getUint32(q + 20, true), size: cv.getUint32(q + 24, true), offset: cv.getUint32(q + 42, true) });
@@ -642,12 +642,12 @@ const Engine = (() => {
 
   async function partStream(blob, entry) {
     const lh = new DataView(await blob.slice(entry.offset, entry.offset + 30).arrayBuffer());
-    if (lh.byteLength < 30 || lh.getUint32(0, true) !== 0x04034B50) throw fail('The workbook is damaged: one of its parts cannot be found. Save it again from Excel and retry.');
+    if (lh.byteLength < 30 || lh.getUint32(0, true) !== 0x04034B50) throw fail('Le classeur est abîmé : une de ses parties est introuvable. Enregistrez-le de nouveau depuis Excel et réessayez.');
     const start = entry.offset + 30 + lh.getUint16(26, true) + lh.getUint16(28, true);
     const packed = blob.slice(start, start + entry.packed).stream();
     if (entry.method === 0) return packed;
     if (entry.method === 8) return packed.pipeThrough(new DecompressionStream('deflate-raw'));
-    throw fail('The workbook uses a compression method this page cannot read. Save it again from Excel and retry.');
+    throw fail('Le classeur utilise une compression que cette page ne sait pas lire. Enregistrez-le de nouveau depuis Excel et réessayez.');
   }
 
   const partText = async (blob, entry) => new Response(await partStream(blob, entry)).text();
@@ -761,7 +761,7 @@ const Engine = (() => {
       if (onProgress) { const wait = onProgress(Math.min(1, seen / total)); if (wait) await wait; }
     }
     take(utf8.decode());
-    if (!tags) throw fail('One sheet of the workbook could not be read as a worksheet.');
+    if (!tags) throw fail('Une feuille du classeur n’a pas pu être lue comme une feuille de calcul.');
     return rows;
   }
 
@@ -820,7 +820,7 @@ const Engine = (() => {
 
   /* Opens the workbook and returns the GL table from the first sheet that has the expected columns. */
   async function readWorkbook(blob, onProgress) {
-    if (typeof DecompressionStream !== 'function' || typeof blob.stream !== 'function') throw fail('This browser is too old to open Excel files here. Use a current version of Chrome, Edge, Firefox or Safari.');
+    if (typeof DecompressionStream !== 'function' || typeof blob.stream !== 'function') throw fail('Ce navigateur est trop ancien pour ouvrir des fichiers Excel ici. Utilisez une version récente de Chrome, Edge, Firefox ou Safari.');
     const dir = await zipDirectory(blob);
     const part = name => dir.get(String(name).replace(/^\//, '').toLowerCase());
     const dirOf = path => path.slice(0, path.lastIndexOf('/') + 1);
@@ -842,7 +842,7 @@ const Engine = (() => {
       const rel = relations(await partText(blob, part('_rels/.rels'))).find(r => /\/officeDocument$/.test(r.type));
       if (rel) bookPath = resolve('', rel.target);
     }
-    if (!part(bookPath)) throw fail('This file is not an Excel workbook (.xlsx). Drop the GL export saved as .xlsx.');
+    if (!part(bookPath)) throw fail('Ce fichier n’est pas un classeur Excel (.xlsx). Déposez l’export du GL enregistré en .xlsx.');
     const bookXml = await partText(blob, part(bookPath));
     const base = dirOf(bookPath), relsPath = base + '_rels/' + bookPath.slice(base.length) + '.rels';
     const rels = part(relsPath) ? relations(await partText(blob, part(relsPath))) : [];
@@ -858,7 +858,7 @@ const Engine = (() => {
       const rid = attr(m[1], 'r:id') || attr(m[1], '\\w+:id'), rel = rels.find(r => r.id === rid);
       if (rel && /\/worksheet$/.test(rel.type)) sheets.push({ name: attr(m[1], 'name') || '', entry: part(resolve(base, rel.target)) });
     }
-    if (!sheets.length) throw fail('The workbook has no worksheet.');
+    if (!sheets.length) throw fail('Le classeur ne contient aucune feuille de calcul.');
 
     let closest = null;
     for (const sheet of sheets) {
@@ -867,8 +867,8 @@ const Engine = (() => {
       if (table.rows) return { sheet: sheet.name, date1904, headerRow: table.headerRow, rows: table.rows, totals: table.totals, raw: table.raw };
       if (!closest || table.found > closest.found) closest = { name: sheet.name, missing: table.missing, found: table.found };
     }
-    if (closest && closest.found > 0) throw fail('Sheet "' + closest.name + '" is missing ' + (closest.missing.length === 1 ? 'the column ' : 'these columns: ') + closest.missing.join(', ') + '. The column names must be written as in the GL export.');
-    throw fail('No sheet has the GL columns. The header row must contain: ' + COLUMNS.map(c => c[1]).join(', ') + '.');
+    if (closest && closest.found > 0) throw fail('Il manque à la feuille « ' + closest.name + ' » ' + (closest.missing.length === 1 ? 'la colonne ' : 'les colonnes ') + closest.missing.join(', ') + '. Les noms de colonnes doivent être écrits comme dans l’export du GL.');
+    throw fail('Aucune feuille ne contient les colonnes du GL. La ligne d’en-tête doit contenir : ' + COLUMNS.map(c => c[1]).join(', ') + '.');
   }
 
   /* ================= building the CSV ================= */
@@ -928,10 +928,18 @@ const Engine = (() => {
   const DEPARTMENTS = ['ADMI-ASMN', 'ANCH-ASMN', 'ASSP-ASMN', 'ENER-ASMN', 'HBCH-ASMN', 'INTE-ASMN', 'INTL-ASMN', 'ODCH-ASMN', 'POME-ASMN', 'RESH-ASMN', 'RTCH-ASMN', 'SMKG-ASMN', 'TAXP-ASMN'];
   const RECODES = { 'ECCH-ASMN': 'RTCH-ASMN', 'CUCH-ASMN': 'RTCH-ASMN', 'LOCH-ASMN': 'ODCH-ASMN' };
   const SECTION_PREFIX = 'BLVS-BLVS-';
+  const hasPrefix = s => s.toUpperCase().startsWith(SECTION_PREFIX);
   const isResultAccount = g => g[0] === '6' || g[0] === '7';                    /* classes 6 and 7 keep a cost centre */
   const isBankAccount = g => g.startsWith('5141') || g.startsWith('5115');      /* banks and bank transit accounts keep no counterparty code */
 
-  /* choices = { format: 'short' | 'long', recodes: { CODE: 'RTCH-ASMN' }, fills: { G: 'RTCH-ASMN' or '' }, labels: { key: text } }
+  /* A line whose amount comes to 0.00 is not sent: neither Importe debe nor Importe haber holds a figure. */
+  const noAmount = r => {
+    const d = isBlank(r.debit) ? 0 : r.debit, c = isBlank(r.credit) ? 0 : r.credit;
+    return typeof d === 'number' && typeof c === 'number' && Number.isFinite(d) && Number.isFinite(c) && toCents(d) === 0 && toCents(c) === 0;
+  };
+
+  /* choices = { recodes: { CODE: 'RTCH-ASMN' }, fills: { G: 'RTCH-ASMN' or '' }, labels: { key: text } }
+     Every section is written with the BLVS-BLVS- prefix, and lines without an amount are left out.
      With checkOnly the rows are returned untouched and the report says what the corrections would have changed. */
   function prepare(table, choices, checkOnly) {
     choices = choices || {};
@@ -939,16 +947,19 @@ const Engine = (() => {
     const fills = choices.fills || {}, labels = choices.labels || {};
     const recoded = new Map(), bank = new Map(), unknown = new Map(), accounts = new Map();
     const blanks = [], rows = [];
-    let cleared = 0, typed = 0, longIn = 0, shortIn = 0;
+    let cleared = 0, typed = 0, prefixed = 0, zeros = 0;
     for (const r of table.rows) {
+      if (noAmount(r)) { zeros++; continue; }
       const g = asText(r.g).trim();
       let cc = asText(r.section).trim(), tiers = r.tiers, label = r.label;
-      if (cc.startsWith(SECTION_PREFIX)) { cc = cc.slice(SECTION_PREFIX.length); longIn++; } else if (cc) shortIn++;
+      const long = hasPrefix(cc);
+      if (long) cc = cc.slice(SECTION_PREFIX.length);
       if (cc && !isResultAccount(g)) { cleared++; cc = ''; }
       else if (cc) {
         const to = has(recodes, cc) ? recodes[cc] : (DEPARTMENTS.includes(cc) ? cc : undefined);
         if (to === undefined) { const u = unknown.get(cc) || { code: cc, rows: 0, row: r.n }; u.rows++; unknown.set(cc, u); }
         else if (to !== cc) { const k = cc + '>' + to, u = recoded.get(k) || { from: cc, to, rows: 0 }; u.rows++; recoded.set(k, u); cc = to; }
+        else if (!long) prefixed++;
       }
       if (isResultAccount(g)) {
         const a = accounts.get(g) || { seen: new Set(), blank: [], example: '' };
@@ -975,16 +986,15 @@ const Engine = (() => {
       else if (choice === '') leftBlank.push(item);
       else { for (const i of a.blank) rows[i].section = choice; filled.push(item); }
     }
-    const sections = rows.reduce((n, r) => n + (isBlank(r.section) ? 0 : 1), 0);
-    const format = choices.format === 'long' || choices.format === 'short' ? choices.format : undefined;
-    if (format === 'long') for (const r of rows) if (!isBlank(r.section)) r.section = SECTION_PREFIX + r.section;
+    for (const r of rows) if (!isBlank(r.section)) r.section = SECTION_PREFIX + r.section;
     const sum = list => list.reduce((n, x) => n + x.rows, 0);
+    /* every changed cell is counted once: removed, renamed, filled, given the prefix, or typed */
     const report = {
-      totals: table.totals || 0, cleared, recoded: [...recoded.values()], filled, leftBlank, openFills, unknown: [...unknown.values()],
-      bank: [...bank.values()].sort((a, b) => b.rows - a.rows), blanks, typed, sections, format, formatNeeded: sections > 0 && !format, longIn, shortIn,
-      changed: cleared + sum([...recoded.values()]) + sum(filled) + sum([...bank.values()]) + typed,
+      totals: table.totals || 0, zeros, cleared, recoded: [...recoded.values()], filled, leftBlank, openFills, unknown: [...unknown.values()],
+      bank: [...bank.values()].sort((a, b) => b.rows - a.rows), blanks, typed, prefixed,
+      changed: cleared + sum([...recoded.values()]) + sum(filled) + prefixed + sum([...bank.values()]) + typed,
     };
-    report.open = report.openFills.length > 0 || report.unknown.length > 0 || report.formatNeeded;
+    report.open = report.openFills.length > 0 || report.unknown.length > 0;
     return { table: Object.assign({}, table, { rows: checkOnly ? table.rows : rows }), report };
   }
 
@@ -1008,22 +1018,23 @@ const Engine = (() => {
     const moreAccounts = (extra && extra.accounts) || {}, moreJournals = (extra && extra.journals) || {};
     const tally = { separators: 0, controls: 0, unencodable: new Map() };
     const recs = [], rowErrors = [], unknownAccounts = new Map(), unknownSources = new Map(), negatives = [], huge = [], lastSeen = new Map();
-    let cut = 0, zeros = 0;
+    let cut = 0, zeros = 0, prefixed = 0;
 
     for (const r of table.rows) {
+      if (noAmount(r)) { zeros++; continue; }                     /* a line without an amount is not written */
       const problems = [];
       const date = toDate(r.date, table.date1904);
-      if (!date) problems.push(isBlank(r.date) ? 'Fecha registro is empty' : 'Fecha registro is not a date ("' + asText(r.date) + '")');
+      if (!date) problems.push(isBlank(r.date) ? 'Fecha registro est vide' : 'Fecha registro n’est pas une date (« ' + asText(r.date) + ' »)');
       const piece = safe(asText(r.piece).trim(), tally);
-      if (!piece) problems.push('Nº asiento is empty');
+      if (!piece) problems.push('Nº asiento est vide');
       const g = safe(asText(r.g).trim(), tally);
-      if (!g) problems.push('Nº Cuenta Alt. is empty');
+      if (!g) problems.push('Nº Cuenta Alt. est vide');
       const debit = isBlank(r.debit) ? 0 : r.debit, credit = isBlank(r.credit) ? 0 : r.credit;
       let cents = 0, sens = '';
-      if (typeof debit !== 'number' || !Number.isFinite(debit)) problems.push('Importe debe is text, not a number ("' + asText(r.debit) + '")');
-      else if (typeof credit !== 'number' || !Number.isFinite(credit)) problems.push('Importe haber is text, not a number ("' + asText(r.credit) + '")');
-      else if (debit !== 0 && credit !== 0) problems.push('Importe debe and Importe haber are both filled');
-      else { sens = debit !== 0 ? 'D' : 'C'; cents = toCents(debit !== 0 ? debit : credit); }      /* no amount at all gives 0.00 C, as in the existing files */
+      if (typeof debit !== 'number' || !Number.isFinite(debit)) problems.push('Importe debe contient du texte, pas un nombre (« ' + asText(r.debit) + ' »)');
+      else if (typeof credit !== 'number' || !Number.isFinite(credit)) problems.push('Importe haber contient du texte, pas un nombre (« ' + asText(r.credit) + ' »)');
+      else if (debit !== 0 && credit !== 0) problems.push('Importe debe et Importe haber sont tous les deux remplis');
+      else { sens = debit !== 0 ? 'D' : 'C'; cents = toCents(debit !== 0 ? debit : credit); }
       if (problems.length) { rowErrors.push({ row: r.n, problems }); continue; }
 
       const source = asText(r.source).trim(), sourceKey = source.toUpperCase();
@@ -1041,14 +1052,15 @@ const Engine = (() => {
       else if (account.last) lastSeen.set(g, account.last);
       if (fullLabel.length > LABEL_WIDTH) cut++;
       if (cents < 0) negatives.push(r.n);
-      if (cents === 0) zeros++;
       if (Math.abs(cents) >= 1e10) huge.push(r.n);
+      let section = safe(asText(r.section), tally).trim();
+      if (section && !hasPrefix(section)) { section = SECTION_PREFIX + section; prefixed++; }      /* every section carries the prefix */
       recs.push({
         row: r.n, date, source, piece, g, cents, sens,
         journal: journal === undefined ? '' : journal,
         p: account ? account.p : '', tiersP: account ? (account.tiers || '') : '',
         label: fullLabel.slice(0, LABEL_WIDTH).padEnd(LABEL_WIDTH),
-        section: safe(asText(r.section), tally), tiersG: safe(asText(r.tiers), tally),
+        section, tiersG: safe(asText(r.tiers), tally),
       });
     }
 
@@ -1077,7 +1089,7 @@ const Engine = (() => {
       firstDate: recs.length ? recs[0].date.text : '', lastDate: recs.length ? recs[recs.length - 1].date.text : '',
       months: monthList.map(ym => two(ym % 100) + '/' + Math.floor(ym / 100)),
       journals: [...perJournal.values()].map(j => ({ journal: j.journal, lines: j.lines, entries: j.entries.size })).sort((a, b) => byText(a.journal, b.journal)),
-      cut, zeros, negatives, huge, stale, unbalanced, separators: tally.separators, controls: tally.controls, unencodable: [...tally.unencodable],
+      cut, zeros, prefixed, negatives, huge, stale, unbalanced, separators: tally.separators, controls: tally.controls, unencodable: [...tally.unencodable],
     };
     const blocked = { rowErrors, accounts: [...unknownAccounts.values()], sources: [...unknownSources.values()] };
     const monthName = ym => (ym % 100) + '-' + Math.floor(ym / 100);
@@ -1176,8 +1188,21 @@ const Engine = (() => {
     for (let i = 0; same && i < mine.length; i++) if (mine[i] !== theirs[i]) same = false;
     const dec = new TextDecoder('windows-1252');
     const split = bytes => { const a = dec.decode(bytes).split(/\r\n|\n|\r/); if (a.length && a[a.length - 1] === '') a.pop(); return a; };
-    const a = split(mine), b = split(theirs);
+    const a = split(mine), raw = split(theirs);
     if (same) return { verdict: 'identical', bytes: mine.length, lines: a.length };
+    /* the other file is first given the two rules its program does not have: no line without an amount, the prefix on every section */
+    let zeros = 0, prefixed = 0;
+    const b = [];
+    for (const l of raw) {
+      const f = l.split(';');
+      if (f.length === 18 && (f[11] === 'D' || f[11] === 'C')) {
+        if (f[10].trim() !== '' && Number(f[10]) === 0) { zeros++; continue; }
+        const s = f[15].trim(), t = s && !hasPrefix(s) ? SECTION_PREFIX + s : s;
+        if (t !== s) prefixed++;
+        if (t !== f[15]) { f[15] = t; b.push(f.join(';')); continue; }
+      }
+      b.push(l);
+    }
     const left = new Map();
     for (const l of a) left.set(l, (left.get(l) || 0) + 1);
     const onlyTheirs = [];
@@ -1187,9 +1212,10 @@ const Engine = (() => {
     if (!onlyMine.length && !onlyTheirs.length) {
       let at = -1;
       for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) { at = i; break; }
-      return { verdict: at < 0 ? 'same-text' : 'same-lines', firstDifference: at + 1, lines: a.length };
+      const verdict = at >= 0 ? 'same-lines' : (zeros || prefixed) ? 'rules-only' : 'same-text';
+      return { verdict, firstDifference: at + 1, lines: a.length, theirLines: raw.length, zeros, prefixed };
     }
-    return { verdict: 'different', mineLines: a.length, theirLines: b.length, onlyMine: onlyMine.length, onlyTheirs: onlyTheirs.length, mineExamples: onlyMine.slice(0, 5), theirExamples: onlyTheirs.slice(0, 5) };
+    return { verdict: 'different', mineLines: a.length, theirLines: raw.length, zeros, prefixed, onlyMine: onlyMine.length, onlyTheirs: onlyTheirs.length, mineExamples: onlyMine.slice(0, 5), theirExamples: onlyTheirs.slice(0, 5) };
   }
 
   return { readWorkbook, prepare, convert, integrationWorkbook, compare, tiersForP, centsText, journals: JOURNALS, accounts: BUILT_IN, departments: DEPARTMENTS, recodes: RECODES, sectionPrefix: SECTION_PREFIX, HEADER, SOCIETE, ETABLISSEMENT };
@@ -1201,8 +1227,9 @@ const Engine = (() => {
   'use strict';
   const $ = id => document.getElementById(id);
   const STORE_KEY = 'gl-converter:additions:v1';
-  /* additions are kept in this browser; fills and labels belong to the file that is open */
+  /* les ajouts sont gardés dans ce navigateur ; fills et labels appartiennent au fichier ouvert */
   const state = { table: null, source: '', prep: null, result: null, ref: null, refName: '', filter: '', fills: {}, labels: {}, additions: { accounts: {}, journals: {}, recodes: {} } };
+  const P = Engine.sectionPrefix;
   let busy = false;
 
   function h(tag, props, ...kids) {
@@ -1218,28 +1245,29 @@ const Engine = (() => {
   }
   const on = (el, type, fn) => { el.addEventListener(type, fn); return el; };
   const group = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
-  const money = cents => { const s = Engine.centsText(cents), i = s.indexOf('.'); return group(s.slice(0, i)) + s.slice(i); };
-  const plural = (n, one, many) => group(n) + ' ' + (n === 1 ? one : many);
+  const money = cents => { const s = Engine.centsText(cents), i = s.indexOf('.'); return group(s.slice(0, i)) + ',' + s.slice(i + 1); };
+  const one = (n, singular, plural) => (n < 2 ? singular : plural);                      /* en français, 0 et 1 sont au singulier */
+  const count = (n, singular, plural) => group(n) + '\u00a0' + one(n, singular, plural);
   const fact = (label, value) => h('div', null, h('dt', { text: label }), h('dd', { text: value }));
   const total = list => list.reduce((n, x) => n + x.rows, 0);
-  const some = (list, show, max) => list.slice(0, max).map(show).join(', ') + (list.length > max ? ' and ' + group(list.length - max) + ' more' : '');
-  const table = (heads, rows) => h('div', { class: 'scroll' }, h('table', { class: 'tbl' }, h('thead', null, h('tr', null, heads.map(t => h('th', { class: /^(Lines|Rows|Amount)$/.test(t) ? 'r' : null, text: t })))), h('tbody', null, rows)));
+  const some = (list, show, max) => list.slice(0, max).map(show).join(', ') + (list.length > max ? ' et ' + count(list.length - max, 'autre', 'autres') : '');
+  const table = (heads, rows) => h('div', { class: 'scroll' }, h('table', { class: 'tbl' }, h('thead', null, h('tr', null, heads.map(t => h('th', { class: /^(Lignes|Montant)$/.test(t) ? 'r' : null, text: t })))), h('tbody', null, rows)));
+  const excelRows = rows => one(rows.length, 'ligne', 'lignes') + ' Excel ' + some(rows, String, 8);
 
-  /* ---------- saved additions ---------- */
+  /* ---------- ajouts gardés ---------- */
   function cleanAdditions(v) {
     const out = { accounts: {}, journals: {}, recodes: {} };
     if (v && typeof v === 'object') {
       for (const [g, a] of Object.entries(v.accounts || {})) if (a && /^\d{8}$/.test(a.p || '')) out.accounts[g] = { p: a.p, tiers: /^[A-Za-z0-9]{0,12}$/.test(a.tiers || '') ? (a.tiers || '') : '' };
       for (const [code, j] of Object.entries(v.journals || {})) if (/^[A-Z0-9]{1,4}$/.test(j || '')) out.journals[code] = j;
       for (const [code, to] of Object.entries(v.recodes || {})) if (code.length <= 40 && (Engine.departments.includes(to) || to === code)) out.recodes[code] = to;
-      if (v.format === 'long' || v.format === 'short') out.format = v.format;
     }
     return out;
   }
   function readStored() { try { return cleanAdditions(JSON.parse(localStorage.getItem(STORE_KEY) || 'null')); } catch (e) { return null; } }
-  function store() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state.additions)); } catch (e) { /* the page works without it */ } }
+  function store() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state.additions)); } catch (e) { /* la page fonctionne sans */ } }
 
-  /* ---------- file zones ---------- */
+  /* ---------- zones de dépôt ---------- */
   function wire(zone, input, onFile) {
     input.addEventListener('change', () => { const f = input.files && input.files[0]; input.value = ''; if (f) onFile(f); });
     for (const t of ['dragenter', 'dragover']) zone.addEventListener(t, e => { e.preventDefault(); zone.classList.add('over'); });
@@ -1251,7 +1279,7 @@ const Engine = (() => {
 
   function progress(frac, label) {
     $('progress-fill').style.width = Math.round(frac * 100) + '%';
-    $('progress-text').textContent = label + ' ' + Math.round(frac * 100) + '%';
+    $('progress-text').textContent = label + ' ' + Math.round(frac * 100) + '\u00a0%';
   }
 
   async function openWorkbook(file) {
@@ -1259,14 +1287,14 @@ const Engine = (() => {
     busy = true;
     $('drop-xlsx').classList.add('busy');
     $('error').hidden = true; $('result').hidden = true; $('progress').hidden = false;
-    progress(0, 'Reading ' + file.name);
+    progress(0, 'Lecture de ' + file.name);
     let last = performance.now();
     try {
       state.table = await Engine.readWorkbook(file, frac => {
         const now = performance.now();
         if (now - last < 50) return null;
         last = now;
-        progress(frac, 'Reading ' + file.name);
+        progress(frac, 'Lecture de ' + file.name);
         return new Promise(done => setTimeout(done));
       });
       state.source = file.name;
@@ -1275,7 +1303,7 @@ const Engine = (() => {
     } catch (err) {
       state.table = null; state.result = null; state.prep = null;
       const box = $('error');
-      box.replaceChildren(h('b', { text: 'The file could not be converted.' }), h('span', { text: err && err.friendly ? err.message : 'Something unexpected happened while reading it' + (err && err.message ? ' (' + err.message + ').' : '.') }));
+      box.replaceChildren(h('b', { text: 'Le fichier n\u2019a pas pu être converti.' }), h('span', { text: err && err.friendly ? err.message : 'Un problème inattendu est survenu pendant la lecture' + (err && err.message ? ' (' + err.message + ').' : '.') }));
       box.hidden = false;
       renderCheck();
     } finally {
@@ -1285,16 +1313,16 @@ const Engine = (() => {
     }
   }
 
-  /* An export from Navision is corrected first; an integration file is converted as it is and only checked. */
+  /* Un export de Navision est d'abord corrigé ; un fichier d'intégration est converti sans refaire ses corrections, et seulement contrôlé. */
   function run(fresh, keepAnswers) {
     const t = state.table;
-    state.prep = Engine.prepare(t, { format: state.additions.format, recodes: state.additions.recodes, fills: state.fills, labels: state.labels }, !t.raw);
+    state.prep = Engine.prepare(t, { recodes: state.additions.recodes, fills: state.fills, labels: state.labels }, !t.raw);
     state.result = Engine.convert(state.prep.table, state.additions);
     renderResult(fresh, keepAnswers);
     renderCheck();
   }
-  /* after an answer: convert again and put the cursor back where it was.
-     While descriptions are being typed the answer fields themselves are kept, so nothing typed is lost. */
+  /* après une réponse : reconvertir et remettre le curseur où il était.
+     Pendant la saisie des libellés, les champs de réponse restent en place, pour ne rien perdre de ce qui est tapé. */
   function refresh(keepAnswers) {
     const id = document.activeElement && document.activeElement.id;
     run(false, keepAnswers);
@@ -1304,191 +1332,183 @@ const Engine = (() => {
   const later = keepAnswers => setTimeout(() => refresh(keepAnswers === true), 0);
   const csvReady = () => !!(state.result && state.result.bytes && !(state.table.raw && state.prep.report.open));
 
-  /* ---------- result ---------- */
+  /* ---------- résultat ---------- */
   function renderResult(fresh, keepAnswers) {
     const t = state.table, r = state.result, s = r.stats, b = r.blocked, rep = state.prep.report, box = $('result');
     const mustFix = b.rowErrors.length > 0 || s.lines === 0;
     const needsInput = b.accounts.length > 0 || b.sources.length > 0 || (t.raw && rep.open);
-    const ready = csvReady(), workbookReady = t.raw && !rep.open && t.rows.length > 0;
+    const ready = csvReady(), workbookReady = t.raw && !rep.open && state.prep.table.rows.length > 0;
     const warnings = [], infos = [];
 
-    if (s.negatives.length) warnings.push(plural(s.negatives.length, 'line has', 'lines have') + ' a negative amount (Excel ' + rowList(s.negatives) + '). It is written with a minus sign, as the existing program did the one time this came up, in June 2019.');
-    if (s.huge.length) warnings.push(plural(s.huge.length, 'amount is', 'amounts are') + ' 100\u202f000\u202f000 or more (Excel ' + rowList(s.huge) + '). Check ' + (s.huge.length === 1 ? 'it' : 'them') + ': the few amounts this large in the past files were conversion errors.');
-    if (s.unbalanced.length) warnings.push(plural(s.unbalanced.length, 'entry does', 'entries do') + ' not balance: ' + some(s.unbalanced, u => u.piece + ' (off by ' + money(Math.abs(u.off)) + ')', 6) + '.');
-    if (s.months.length > 1) warnings.push('The dates run over ' + s.months.length + ' months (' + s.months[0] + ' to ' + s.months[s.months.length - 1] + '). The existing files hold one month each.');
-    if (s.unencodable.length) warnings.push('Some characters cannot be written in Windows-1252 and were replaced by a question mark: ' + s.unencodable.map(u => u[0] + ' (' + u[1] + ' times)').join(', ') + '.');
-    if (s.separators) warnings.push(plural(s.separators, 'semicolon', 'semicolons') + ' inside the values would have split a column. Each was replaced by a comma.');
-    if (s.controls) warnings.push(plural(s.controls, 'line break', 'line breaks') + ' inside the values would have split a line. Each was replaced by a space.');
-    if (s.zeros) infos.push(plural(s.zeros, 'line has', 'lines have') + ' no amount and ' + (s.zeros === 1 ? 'is' : 'are') + ' written as 0.00 with sens C, as in the existing files.');
-    if (s.stale.length) infos.push(plural(s.stale.length, 'account uses', 'accounts use') + ' a correspondence last seen more than two years before this file: ' + some(s.stale, a => a.g + ' (' + a.last + ')', 8) + '. Confirm ' + (s.stale.length === 1 ? 'it' : 'them') + ' in the existing program if you can.');
-    if (s.cut) infos.push(plural(s.cut, 'description is', 'descriptions are') + ' longer than 50 characters and ' + (s.cut === 1 ? 'is' : 'are') + ' cut at 50, as in the existing files.');
-    if (!t.raw && rep.totals) infos.push(plural(rep.totals, 'totals line', 'totals lines') + ' under the data ' + (rep.totals === 1 ? 'was' : 'were') + ' left out.');
+    if (s.negatives.length) warnings.push(count(s.negatives.length, 'ligne a', 'lignes ont') + ' un montant négatif (' + excelRows(s.negatives) + '). Il est écrit avec un signe moins, comme le programme actuel l\u2019a fait la seule fois où le cas s\u2019est présenté, en juin 2019.');
+    if (s.huge.length) warnings.push(count(s.huge.length, 'montant atteint', 'montants atteignent') + ' 100\u202f000\u202f000 ou plus (' + excelRows(s.huge) + '). À vérifier\u00a0: les rares montants de cette taille dans les anciens fichiers étaient des erreurs de conversion.');
+    if (s.unbalanced.length) warnings.push(count(s.unbalanced.length, 'pièce n\u2019est pas équilibrée', 'pièces ne sont pas équilibrées') + '\u00a0: ' + some(s.unbalanced, u => u.piece + ' (écart de ' + money(Math.abs(u.off)) + ')', 6) + '.');
+    if (s.months.length > 1) warnings.push('Les dates s\u2019étendent sur ' + s.months.length + ' mois (de ' + s.months[0] + ' à ' + s.months[s.months.length - 1] + '). Les fichiers existants couvrent un mois chacun.');
+    if (s.unencodable.length) warnings.push('Certains caractères ne peuvent pas s\u2019écrire en Windows-1252 et ont été remplacés par un point d\u2019interrogation\u00a0: ' + s.unencodable.map(u => u[0] + ' (' + u[1] + ' fois)').join(', ') + '.');
+    if (s.separators) warnings.push(count(s.separators, 'point-virgule', 'points-virgules') + ' dans les valeurs ' + one(s.separators, 'aurait', 'auraient') + ' coupé une colonne. Chacun a été remplacé par une virgule.');
+    if (s.controls) warnings.push(count(s.controls, 'saut de ligne', 'sauts de ligne') + ' dans les valeurs ' + one(s.controls, 'aurait', 'auraient') + ' coupé une ligne. Chacun a été remplacé par un espace.');
+    if (s.zeros) infos.push(count(s.zeros, 'ligne sans montant n\u2019est pas écrite', 'lignes sans montant ne sont pas écrites') + ' dans le CSV.');
+    if (s.prefixed) infos.push(count(s.prefixed, 'section n\u2019avait', 'sections n\u2019avaient') + ' pas le préfixe ' + P + '\u00a0: il est ajouté dans le CSV.');
+    if (s.stale.length) infos.push(count(s.stale.length, 'compte utilise', 'comptes utilisent') + ' une correspondance vue pour la dernière fois plus de deux ans avant ce fichier\u00a0: ' + some(s.stale, a => a.g + ' (' + a.last + ')', 8) + '. À confirmer dans le programme actuel si vous le pouvez.');
+    if (s.cut) infos.push(count(s.cut, 'libellé dépasse 50 caractères et est coupé', 'libellés dépassent 50 caractères et sont coupés') + ' à 50, comme dans les fichiers existants.');
+    if (!t.raw && rep.totals) infos.push(count(rep.totals, 'ligne de totaux sous les données a été écartée', 'lignes de totaux sous les données ont été écartées') + '.');
 
     const points = t.raw ? [] : checkPoints(rep);
-    const pill = mustFix ? h('span', { class: 'pill bad', text: 'Fix the Excel file' })
-      : needsInput ? h('span', { class: 'pill warn', text: 'Needs your input' })
-      : warnings.length ? h('span', { class: 'pill warn', text: 'Ready, with warnings' })
-      : h('span', { class: 'pill ok', text: 'Ready to save' });
+    const pill = mustFix ? h('span', { class: 'pill bad', text: 'Fichier Excel à corriger' })
+      : needsInput ? h('span', { class: 'pill warn', text: 'Réponses attendues' })
+      : warnings.length ? h('span', { class: 'pill warn', text: 'Prêt, avec avertissements' })
+      : h('span', { class: 'pill ok', text: 'Prêt à enregistrer' });
     const kids = [h('div', { class: 'status' }, pill, h('span', { class: 'quiet', text: state.source }))];
 
-    /* the four files of the month, as four steps */
-    const csvButton = ready && canSave && on(h('button', { class: 'primary', id: 'btn-save', type: 'button', text: 'Save the CSV' }), 'click', e => save(e.currentTarget, r.fileName, 'text/csv', () => r.bytes));
-    const workbookButton = workbookReady && canSave && on(h('button', { class: 'second', id: 'btn-save-xlsx', type: 'button', text: 'Save the Excel file' }), 'click', e => save(e.currentTarget, r.workbookName, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', () => Engine.integrationWorkbook(state.prep.table)));
+    /* les quatre fichiers du mois, en quatre étapes */
+    const csvButton = ready && canSave && on(h('button', { class: 'primary', id: 'btn-save', type: 'button', text: 'Enregistrer le CSV' }), 'click', e => save(e.currentTarget, r.fileName, 'text/csv', () => r.bytes));
+    const workbookButton = workbookReady && canSave && on(h('button', { class: 'second', id: 'btn-save-xlsx', type: 'button', text: 'Enregistrer l\u2019Excel' }), 'click', e => save(e.currentTarget, r.workbookName, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', () => Engine.integrationWorkbook(state.prep.table)));
     const step = (title, big, sub, button, waiting) => h('li', { class: waiting ? 'wait' : null }, h('h3', { text: title }), h('span', { class: 'big', text: big }), sub ? h('span', { class: 'sub', text: sub }) : null, button || null);
+    const sheet = ', feuille «\u00a0' + t.sheet + '\u00a0»';
     kids.push(h('ol', { class: 'steps', id: 'steps' },
-      step('Data', plural(t.rows.length, 'row', 'rows'), (t.raw ? 'Navision export' : 'Integration file') + ', sheet "' + t.sheet + '"'),
-      t.raw ? step('Corrections', plural(rep.changed, 'cell changed', 'cells changed'), rep.open ? 'Waiting for your answers below' : 'Listed below', null, rep.open)
-        : step('Corrections', 'Not applied', points.length ? plural(points.length, 'point', 'points') + ' to check below' : 'Already made in this file'),
-      t.raw ? step('Integration file', '10 columns', workbookReady ? r.workbookName : 'After your answers', workbookButton, !workbookReady)
-        : step('Integration file', 'This file', 'Converted as it is'),
-      step('CSV', ready ? plural(s.lines, 'line', 'lines') : 'Not ready', ready ? r.fileName : (mustFix ? 'Fix the Excel file first' : 'After your answers'), csvButton, !ready)));
-    kids.push(h('p', { class: 'quiet', id: 'save-note', role: 'status', text: (ready || workbookReady) && !canSave ? NO_SAVE : ready ? 'The CSV is ' + group(r.bytes.length) + ' bytes, semicolons, Windows-1252.' : '' }));
+      step('Données', count(t.rows.length, 'ligne', 'lignes'), (t.raw ? 'Export Navision' : 'Fichier d\u2019intégration') + sheet),
+      t.raw ? step('Corrections', count(rep.changed, 'cellule modifiée', 'cellules modifiées'), rep.open ? 'En attente de vos réponses ci-dessous' : 'Détail ci-dessous', null, rep.open)
+        : step('Corrections', 'Non refaites', points.length ? count(points.length, 'point', 'points') + ' à vérifier ci-dessous' : 'Déjà faites dans ce fichier'),
+      t.raw ? step('Fichier d\u2019intégration', '10 colonnes', workbookReady ? r.workbookName : 'Après vos réponses', workbookButton, !workbookReady)
+        : step('Fichier d\u2019intégration', 'Ce fichier', 'Converti tel qu\u2019il est'),
+      step('CSV', ready ? count(s.lines, 'ligne', 'lignes') : 'Pas prêt', ready ? r.fileName : (mustFix ? 'Corrigez d\u2019abord le fichier Excel' : 'Après vos réponses'), csvButton, !ready)));
+    kids.push(h('p', { class: 'quiet', id: 'save-note', role: 'status', text: (ready || workbookReady) && !canSave ? NO_SAVE : ready ? 'Le CSV fait ' + group(r.bytes.length) + ' octets\u00a0: points-virgules, Windows-1252.' : '' }));
 
     if (t.raw) kids.push(correctionsPanel(rep), (keepAnswers && $('decisions')) || decisionsPanel(rep));
     else kids.push(h('div', { class: 'panel', id: 'corrections' }, h('h3', { text: 'Corrections' }),
-      h('p', { text: 'This file is converted as it is, the way the existing program does it. ' + (points.length ? 'Compared with the usual corrections:' : 'The usual corrections are all in place.') }),
+      h('p', { text: 'Ce fichier est déjà un fichier d\u2019intégration\u00a0: ses corrections ne sont pas refaites. Seules les deux règles du CSV s\u2019appliquent\u00a0: le préfixe ' + P + ' devant chaque section, et aucune ligne sans montant. ' + (points.length ? 'Par rapport aux corrections habituelles\u00a0:' : 'Les corrections habituelles y sont toutes.') }),
       points.length ? h('ul', { class: 'notes' }, points.map(p => h('li', { class: 'warn', text: p }))) : null));
 
     if (b.rowErrors.length) {
       kids.push(h('div', { class: 'needs bad' },
-        h('h3', { text: plural(b.rowErrors.length, 'Excel row', 'Excel rows') + ' cannot be converted' }),
-        h('p', { text: 'Correct or delete ' + (b.rowErrors.length === 1 ? 'this row' : 'these rows') + ' in the Excel file, save it, and drop it again.' }),
-        h('ul', null, b.rowErrors.slice(0, 15).map(e => h('li', { text: 'Row ' + e.row + ': ' + e.problems.join('; ') + '.' })), b.rowErrors.length > 15 ? h('li', { text: 'And ' + group(b.rowErrors.length - 15) + ' more.' }) : null)));
+        h('h3', { text: count(b.rowErrors.length, 'ligne Excel ne peut pas être convertie', 'lignes Excel ne peuvent pas être converties') }),
+        h('p', { text: 'Corrigez ou supprimez ' + one(b.rowErrors.length, 'cette ligne', 'ces lignes') + ' dans le fichier Excel, enregistrez-le, puis déposez-le de nouveau.' }),
+        h('ul', null, b.rowErrors.slice(0, 15).map(e => h('li', { text: 'Ligne ' + e.row + '\u00a0: ' + e.problems.join(' ; ') + '.' })), b.rowErrors.length > 15 ? h('li', { text: 'Et ' + count(b.rowErrors.length - 15, 'autre', 'autres') + '.' }) : null)));
     }
-    if (!t.rows.length) kids.push(h('div', { class: 'needs bad' }, h('p', { text: 'The sheet has the GL columns but no rows under them. Check that the export is complete, then drop it again.' })));
+    if (!t.rows.length) kids.push(h('div', { class: 'needs bad' }, h('p', { text: 'La feuille a bien les colonnes du GL, mais aucune ligne en dessous. Vérifiez que l\u2019export est complet, puis déposez-le de nouveau.' })));
+    else if (!s.lines && !b.rowErrors.length && !b.accounts.length && !b.sources.length) kids.push(h('div', { class: 'needs bad' }, h('p', { text: 'Aucune ligne de ce fichier n\u2019a de montant\u00a0: il n\u2019y a rien à écrire dans le CSV. Vérifiez les colonnes Importe debe et Importe haber, puis déposez le fichier de nouveau.' })));
     if (b.accounts.length || b.sources.length) kids.push(inputForm(b));
 
     if (s.lines) {
       kids.push(h('dl', { class: 'facts' },
-        fact('Lines', group(s.lines)),
-        fact('Entries', group(s.entries)),
-        fact('Period', s.firstDate === s.lastDate ? s.firstDate : s.firstDate + ' to ' + s.lastDate),
-        fact('Total debit', money(s.debitTotal)),
-        fact('Total credit', money(s.creditTotal)),
-        fact('Debit minus credit', money(s.debitTotal - s.creditTotal)),
-        h('div', { class: 'wide' }, h('dt', { text: 'Lines per journal' }), h('dd', null, s.journals.map(j => h('span', null, h('b', { text: j.journal || 'unknown' }), group(j.lines)))))));
+        fact('Lignes', group(s.lines)),
+        fact('Pièces', group(s.entries)),
+        fact('Période', s.firstDate === s.lastDate ? s.firstDate : 'du ' + s.firstDate + ' au ' + s.lastDate),
+        fact('Total débit', money(s.debitTotal)),
+        fact('Total crédit', money(s.creditTotal)),
+        fact('Débit moins crédit', money(s.debitTotal - s.creditTotal)),
+        h('div', { class: 'wide' }, h('dt', { text: 'Lignes par journal' }), h('dd', null, s.journals.map(j => h('span', null, h('b', { text: j.journal || 'inconnu' }), group(j.lines)))))));
     }
     if (warnings.length || infos.length) kids.push(h('ul', { class: 'notes' }, warnings.map(w => h('li', { class: 'warn', text: w })), infos.map(i => h('li', { text: i }))));
 
     if (ready) {
       const rest = s.lines + 1 - r.preview.length;
-      kids.push(h('div', { class: 'printout' }, h('div', { class: 'feed' + (fresh ? ' new' : ''), tabindex: '0', 'aria-label': 'First lines of the CSV' },
-        h('div', { class: 'feed-in' }, r.preview.map((l, i) => h('div', { class: i === 0 ? 'head' : null, text: l })), rest > 0 ? h('div', { class: 'more', text: '… ' + plural(rest, 'more line', 'more lines') }) : null))));
+      kids.push(h('div', { class: 'printout' }, h('div', { class: 'feed' + (fresh ? ' new' : ''), tabindex: '0', 'aria-label': 'Premières lignes du CSV' },
+        h('div', { class: 'feed-in' }, r.preview.map((l, i) => h('div', { class: i === 0 ? 'head' : null, text: l })), rest > 0 ? h('div', { class: 'more', text: '… et ' + count(rest, 'autre ligne', 'autres lignes') }) : null))));
     }
-    box.replaceChildren(...kids);
+    box.replaceChildren(...kids.filter(Boolean));          /* un panneau sans contenu vaut null : il ne doit pas s'afficher */
     box.hidden = false;
   }
 
-  function rowList(rows) { return (rows.length === 1 ? 'row ' : 'rows ') + some(rows, String, 8); }
-
-  /* what the corrections changed in a Navision export */
+  /* ce que les corrections ont changé dans un export Navision ; chaque cellule n'est comptée qu'une fois */
   function correctionsPanel(rep) {
     const rows = [];
     const add = (text, n) => rows.push(h('tr', null, h('td', { text }), h('td', { class: 'r num', text: group(n) })));
-    if (rep.totals) add('Totals line under the data left out', rep.totals);
-    if (rep.cleared) add('Cost centre removed on accounts outside classes 6 and 7', rep.cleared);
-    for (const x of rep.recoded) add('Cost centre ' + x.from + ' changed to ' + x.to, x.rows);
-    for (const f of rep.filled) add('Cost centre ' + f.choice + ' added on account ' + f.g + ', where the cell was empty', f.rows);
-    if (rep.bank.length) add('Counterparty code removed on bank accounts: ' + some(rep.bank, x => x.code, 4), total(rep.bank));
-    if (rep.typed) add('Description typed in', rep.typed);
-    return h('div', { class: 'panel', id: 'corrections' }, h('h3', { text: 'Corrections made to the export' }),
-      rows.length ? table(['Correction', 'Rows'], rows) : h('p', { text: 'Nothing had to be corrected in this file.' }));
+    if (rep.totals) add('Ligne de totaux sous les données, écartée', rep.totals);
+    if (rep.zeros) add('Ligne sans montant, retirée', rep.zeros);
+    if (rep.cleared) add('Section retirée sur les comptes hors classes 6 et 7', rep.cleared);
+    for (const x of rep.recoded) add('Section ' + x.from + ' remplacée par ' + P + x.to, x.rows);
+    for (const f of rep.filled) add('Section ' + P + f.choice + ' ajoutée sur le compte ' + f.g + ', où la cellule était vide', f.rows);
+    if (rep.prefixed) add('Préfixe ' + P + ' ajouté devant les autres sections', rep.prefixed);
+    if (rep.bank.length) add('Code tiers retiré sur les comptes de banque\u00a0: ' + some(rep.bank, x => x.code, 4), total(rep.bank));
+    if (rep.typed) add('Libellé saisi', rep.typed);
+    return h('div', { class: 'panel', id: 'corrections' }, h('h3', { text: 'Corrections apportées à l\u2019export' }),
+      rows.length ? table(['Correction', 'Lignes'], rows) : h('p', { text: 'Rien n\u2019était à corriger dans ce fichier.' }));
   }
 
-  /* the choices that are yours: how to write the sections, and whatever the rules cannot settle */
+  /* ce que les règles ne peuvent pas trancher */
   function decisionsPanel(rep) {
     const asks = [];
-    if (rep.sections) {
-      const radio = (value, id, label) => {
-        const input = on(h('input', { type: 'radio', name: 'format', id, value, checked: rep.format === value }), 'change', () => { state.additions.format = value; store(); later(); });
-        return h('label', { for: id }, input, h('span', null, h('code', { text: label[0] }), label[1]));
-      };
-      asks.push(h('div', { class: 'ask' }, h('p', null, h('b', { text: 'How to write the sections. ' }), 'Your past files use both forms. The choice is kept for next time.'),
-        h('div', { class: 'choice', role: 'radiogroup', 'aria-label': 'How to write the sections' },
-          radio('long', 'fmt-long', [Engine.sectionPrefix + 'RTCH-ASMN', ' with the prefix, as in your files of October 2025 to June 2026 and of October and November 2026']),
-          radio('short', 'fmt-short', ['RTCH-ASMN', ' as in the export, as in your files of July to September 2026 and before October 2025']))));
-    }
     const fills = [...rep.openFills, ...rep.filled, ...rep.leftBlank].sort((a, b) => (a.g < b.g ? -1 : 1));
     if (fills.length) {
-      asks.push(h('div', { class: 'ask' }, h('p', null, h('b', { text: 'Lines of classes 6 and 7 without a cost centre. ' }), 'In the past files every such line has a section. The page proposes the one the account has on its other lines.'),
-        table(['Account', 'Lines', 'First description', 'Cost centre'], fills.map((f, i) => {
-          const select = h('select', { class: 'field pick', id: 'fill-' + i, 'aria-label': 'Cost centre for account ' + f.g },
-            f.choice === undefined ? h('option', { value: '?', selected: true, disabled: true, text: 'Choose' }) : null,
-            Engine.departments.map(d => h('option', { value: d, selected: f.choice === d, text: d + (f.suggestion === d ? ' (proposed)' : '') })),
-            h('option', { value: '', selected: f.choice === '', text: 'Leave empty' }));
+      asks.push(h('div', { class: 'ask' }, h('p', null, h('b', { text: 'Lignes des classes 6 et 7 sans section analytique. ' }), 'Dans les anciens fichiers, chacune de ces lignes a une section. La page propose celle que le compte porte sur ses autres lignes.'),
+        table(['Compte', 'Lignes', 'Premier libellé', 'Section analytique'], fills.map((f, i) => {
+          const select = h('select', { class: 'field pick', id: 'fill-' + i, 'aria-label': 'Section analytique pour le compte ' + f.g },
+            f.choice === undefined ? h('option', { value: '?', selected: true, disabled: true, text: 'Choisir' }) : null,
+            Engine.departments.map(d => h('option', { value: d, selected: f.choice === d, text: P + d + (f.suggestion === d ? ' (proposée)' : '') })),
+            h('option', { value: '', selected: f.choice === '', text: 'Laisser vide' }));
           on(select, 'change', () => { state.fills[f.g] = select.value; later(); });
           return h('tr', null, h('td', { class: 'mono', text: f.g }), h('td', { class: 'r num', text: group(f.rows) }), h('td', { text: f.example }), h('td', null, select));
         }))));
     }
     if (rep.unknown.length) {
-      asks.push(h('div', { class: 'ask' }, h('p', null, h('b', { text: 'Cost centres the page does not know. ' }), 'Choose the section each one is written as. Your answer is kept for next time.'),
-        table(['Cost centre', 'Lines', 'First Excel row', 'Written as'], rep.unknown.map((u, i) => {
-          const select = h('select', { class: 'field pick', id: 'code-' + i, 'aria-label': 'Section for cost centre ' + u.code },
-            h('option', { value: '?', selected: true, disabled: true, text: 'Choose' }),
-            Engine.departments.map(d => h('option', { value: d, text: d })),
-            h('option', { value: u.code, text: 'Keep ' + u.code }));
+      asks.push(h('div', { class: 'ask' }, h('p', null, h('b', { text: 'Sections analytiques que la page ne connaît pas. ' }), 'Choisissez celle sous laquelle chacune est écrite. Votre réponse est gardée pour la prochaine fois.'),
+        table(['Dans l’export', 'Lignes', 'Première ligne Excel', 'Écrite'], rep.unknown.map((u, i) => {
+          const select = h('select', { class: 'field pick', id: 'code-' + i, 'aria-label': 'Section écrite à la place de ' + u.code },
+            h('option', { value: '?', selected: true, disabled: true, text: 'Choisir' }),
+            Engine.departments.map(d => h('option', { value: d, text: P + d })),
+            h('option', { value: u.code, text: 'Garder ' + P + u.code }));
           on(select, 'change', () => { state.additions.recodes[u.code] = select.value; store(); renderTables(); later(); });
           return h('tr', null, h('td', { class: 'mono', text: u.code }), h('td', { class: 'r num', text: group(u.rows) }), h('td', { class: 'num', text: String(u.row) }), h('td', null, select));
         }))));
     }
     if (rep.blanks.length) {
-      asks.push(h('div', { class: 'ask' }, h('p', null, h('b', { text: 'Lines without a description. ' }), 'Type one if it should be in the file. You can leave them empty.'),
-        table(['Excel row', 'Account', 'Document', 'Name', 'Amount', 'Description'], rep.blanks.slice(0, 40).map((x, i) => {
-          const input = h('input', { class: 'field long', id: 'label-' + i, value: x.text, autocomplete: 'off', 'aria-label': 'Description for Excel row ' + x.row });
+      asks.push(h('div', { class: 'ask' }, h('p', null, h('b', { text: 'Lignes sans libellé. ' }), 'Saisissez-en un s\u2019il doit figurer dans le fichier. Vous pouvez les laisser vides.'),
+        table(['Ligne Excel', 'Compte', 'Document', 'Nom', 'Montant', 'Libellé'], rep.blanks.slice(0, 40).map((x, i) => {
+          const input = h('input', { class: 'field long', id: 'label-' + i, value: x.text, autocomplete: 'off', 'aria-label': 'Libellé pour la ligne Excel ' + x.row });
           on(input, 'change', () => { state.labels[x.key] = input.value; later(true); });
           return h('tr', null, h('td', { class: 'num', text: String(x.row) }), h('td', { class: 'mono', text: x.g }), h('td', { text: x.doc }), h('td', { text: x.name }),
             h('td', { class: 'r num', text: typeof x.amount === 'number' ? money(Math.round(Math.abs(x.amount) * 100)) : '' }), h('td', null, input));
         })),
-        rep.blanks.length > 40 ? h('p', { class: 'quiet', text: 'And ' + group(rep.blanks.length - 40) + ' more lines without a description.' }) : null));
+        rep.blanks.length > 40 ? h('p', { class: 'quiet', text: 'Et ' + count(rep.blanks.length - 40, 'autre ligne', 'autres lignes') + ' sans libellé.' }) : null));
     }
     if (!asks.length) return null;
-    return h('div', { class: rep.open ? 'needs' : 'needs done', id: 'decisions' }, h('h3', { text: rep.open ? 'Your answers are needed' : 'Your choices' }), asks);
+    return h('div', { class: rep.open ? 'needs' : 'needs done', id: 'decisions' }, h('h3', { text: rep.open ? 'Vos réponses sont attendues' : 'Vos choix' }), asks);
   }
 
-  /* an integration file is not changed; this says where it differs from the usual corrections */
+  /* un fichier d'intégration n'est pas recorrigé ; ceci dit où il s'écarte des corrections habituelles */
   function checkPoints(rep) {
-    const points = [], noSection = [...rep.filled, ...rep.openFills, ...rep.leftBlank];
-    if (rep.cleared) points.push(plural(rep.cleared, 'line', 'lines') + ' outside classes 6 and 7 ' + (rep.cleared === 1 ? 'carries' : 'carry') + ' a section. In the past files none does.');
-    if (noSection.length) points.push(plural(total(noSection), 'line', 'lines') + ' of classes 6 and 7 ' + (total(noSection) === 1 ? 'has' : 'have') + ' no section: ' + some(noSection, f => 'account ' + f.g + ' (' + group(f.rows) + ')', 6) + '. In the past files every such line has one.');
-    if (rep.recoded.length) points.push(plural(total(rep.recoded), 'line uses', 'lines use') + ' ' + rep.recoded.map(x => x.from).join(', ') + '. In the corrected files these are written ' + [...new Set(rep.recoded.map(x => x.to))].join(' and ') + '.');
-    if (rep.unknown.length) points.push('Section codes that the corrected files do not use: ' + some(rep.unknown, u => u.code + ' (' + plural(u.rows, 'line', 'lines') + ')', 6) + '.');
-    if (rep.bank.length) points.push(plural(total(rep.bank), 'line', 'lines') + ' on bank accounts ' + (total(rep.bank) === 1 ? 'carries' : 'carry') + ' a counterparty code: ' + some(rep.bank, x => x.code, 4) + '. In the past files they carry none.');
-    if (rep.blanks.length) points.push(plural(rep.blanks.length, 'line has', 'lines have') + ' no description (Excel ' + rowList(rep.blanks.map(x => x.row)) + ').');
-    if (rep.longIn && rep.shortIn) points.push('The sections are written in two forms: ' + group(rep.longIn) + ' with the ' + Engine.sectionPrefix + ' prefix and ' + group(rep.shortIn) + ' without.');
+    const points = [], noSection = [...rep.filled, ...rep.openFills, ...rep.leftBlank], n = total(noSection);
+    if (rep.cleared) points.push(count(rep.cleared, 'ligne hors classes 6 et 7 porte', 'lignes hors classes 6 et 7 portent') + ' une section. Dans les anciens fichiers, aucune n\u2019en porte.');
+    if (noSection.length) points.push(count(n, 'ligne des classes 6 et 7 n\u2019a', 'lignes des classes 6 et 7 n\u2019ont') + ' pas de section\u00a0: ' + some(noSection, f => 'compte ' + f.g + ' (' + group(f.rows) + ')', 6) + '. Dans les anciens fichiers, chacune en a une.');
+    if (rep.recoded.length) points.push(count(total(rep.recoded), 'ligne utilise', 'lignes utilisent') + ' ' + rep.recoded.map(x => x.from).join(', ') + '. Dans les fichiers corrigés, ces codes sont écrits ' + [...new Set(rep.recoded.map(x => x.to))].join(' et ') + '.');
+    if (rep.unknown.length) points.push('Codes de section que les fichiers corrigés n\u2019utilisent pas\u00a0: ' + some(rep.unknown, u => u.code + ' (' + count(u.rows, 'ligne', 'lignes') + ')', 6) + '.');
+    if (rep.bank.length) points.push(count(total(rep.bank), 'ligne sur un compte de banque porte', 'lignes sur des comptes de banque portent') + ' un code tiers\u00a0: ' + some(rep.bank, x => x.code, 4) + '. Dans les anciens fichiers, elles n\u2019en portent pas.');
+    if (rep.blanks.length) points.push(count(rep.blanks.length, 'ligne n\u2019a', 'lignes n\u2019ont') + ' pas de libellé (' + excelRows(rep.blanks.map(x => x.row)) + ').');
     return points;
   }
 
-  /* the form shown when an account or a Cód. origen is not in the tables */
+  /* le formulaire affiché quand un compte ou un Cód. origen manque dans les tables */
   function inputForm(b) {
     const wrap = h('div', { class: 'needs' });
     const accountInputs = [], sourceInputs = [];
     if (b.accounts.length) {
       const rows = b.accounts.map((u, i) => {
-        const p = h('input', { class: 'field', id: 'acc-p-' + i, inputmode: 'numeric', maxlength: '8', autocomplete: 'off', 'aria-label': 'P account for ' + u.g });
-        const t = h('input', { class: 'field', id: 'acc-t-' + i, maxlength: '12', autocomplete: 'off', placeholder: 'none', 'aria-label': 'Tiers P code for ' + u.g });
+        const p = h('input', { class: 'field', id: 'acc-p-' + i, inputmode: 'numeric', maxlength: '8', autocomplete: 'off', 'aria-label': 'Compte P pour ' + u.g });
+        const t = h('input', { class: 'field', id: 'acc-t-' + i, maxlength: '12', autocomplete: 'off', placeholder: 'aucun', 'aria-label': 'Code tiers P pour ' + u.g });
         let touched = false;
         t.addEventListener('input', () => { touched = true; });
         p.addEventListener('input', () => { const known = Engine.tiersForP(p.value.trim()); if (!touched) t.value = known || ''; });
         accountInputs.push({ u, p, t });
         return h('tr', null, h('td', { class: 'mono', text: u.g }), h('td', { class: 'r num', text: group(u.lines) }), h('td', { text: u.label || '' }), h('td', null, p), h('td', null, t));
       });
-      wrap.append(h('h3', { text: plural(b.accounts.length, 'account is', 'accounts are') + ' not in the account table' }),
-        h('p', { text: 'Type the P account (8 digits) that each G account goes to. Add the tiers code only when the P account is a customer or supplier account. The account table of the existing program gives both.' }),
-        table(['G account', 'Lines', 'First description', 'P account', 'Tiers P'], rows));
+      wrap.append(h('h3', { text: count(b.accounts.length, 'compte n\u2019est pas', 'comptes ne sont pas') + ' dans la table des comptes' }),
+        h('p', { text: 'Saisissez le compte P (8 chiffres) vers lequel va chaque compte G. N\u2019ajoutez le code tiers que si le compte P est un compte client ou fournisseur. La table des comptes du programme actuel donne les deux.' }),
+        table(['Compte G', 'Lignes', 'Premier libellé', 'Compte P', 'Tiers P'], rows));
     }
     if (b.sources.length) {
       const rows = b.sources.map((u, i) => {
-        const j = h('input', { class: 'field', id: 'src-j-' + i, maxlength: '4', autocomplete: 'off', list: 'journal-codes', 'aria-label': 'Journal code for ' + (u.code || 'a blank Cód. origen') });
+        const j = h('input', { class: 'field', id: 'src-j-' + i, maxlength: '4', autocomplete: 'off', list: 'journal-codes', 'aria-label': 'Code journal pour ' + (u.code || 'un Cód. origen vide') });
         sourceInputs.push({ u, j });
-        return h('tr', null, h('td', { class: 'mono', text: u.code || '(blank)' }), h('td', { class: 'r num', text: group(u.lines) }), h('td', { class: 'num', text: String(u.row) }), h('td', null, j));
+        return h('tr', null, h('td', { class: 'mono', text: u.code || '(vide)' }), h('td', { class: 'r num', text: group(u.lines) }), h('td', { class: 'num', text: String(u.row) }), h('td', null, j));
       });
-      wrap.append(h('h3', { text: plural(b.sources.length, 'Cód. origen is', 'Cód. origen values are') + ' not in the journal table' }),
-        h('p', { text: 'Type the journal code each one belongs to. The four journals seen so far are ACH, BNQ, CLT and ODN.' }),
+      wrap.append(h('h3', { text: count(b.sources.length, 'Cód. origen n\u2019est pas', 'Cód. origen ne sont pas') + ' dans la table des journaux' }),
+        h('p', { text: 'Saisissez le code journal de chacun. Les quatre journaux vus jusqu\u2019ici sont ACH, BNQ, CLT et ODN.' }),
         h('datalist', { id: 'journal-codes' }, [...new Set(Object.values(Engine.journals))].sort().map(v => h('option', { value: v }))),
-        table(['Cód. origen', 'Lines', 'First Excel row', 'Code journal'], rows));
+        table(['Cód. origen', 'Lignes', 'Première ligne Excel', 'Code journal'], rows));
     }
     const msg = h('span', { class: 'quiet', role: 'status' });
-    const btn = on(h('button', { class: 'primary', id: 'btn-apply', type: 'button', text: 'Use these and convert' }), 'click', () => {
+    const btn = on(h('button', { class: 'primary', id: 'btn-apply', type: 'button', text: 'Utiliser ces valeurs et convertir' }), 'click', () => {
       let bad = 0, added = 0;
       for (const { u, p, t } of accountInputs) {
         const pv = p.value.trim(), tv = t.value.trim();
@@ -1503,17 +1523,17 @@ const Engine = (() => {
         if (!ok) { bad++; continue; }
         if (jv) { state.additions.journals[u.code] = jv; added++; }
       }
-      if (bad) { msg.textContent = 'A P account is 8 digits. A tiers code or journal code holds only letters and digits.'; return; }
-      if (!added) { msg.textContent = 'Fill in at least one line first.'; return; }
+      if (bad) { msg.textContent = 'Un compte P compte 8 chiffres. Un code tiers ou un code journal ne contient que des lettres et des chiffres.'; return; }
+      if (!added) { msg.textContent = 'Remplissez d\u2019abord au moins une ligne.'; return; }
       store(); renderTables(); run(false);
     });
     wrap.append(h('div', { class: 'save' }, btn, msg));
     return wrap;
   }
 
-  /* ---------- saving ---------- */
+  /* ---------- enregistrement ---------- */
   const downloads = (window.claude && typeof window.claude.use === 'function') ? Promise.resolve(window.claude.use('downloads')).catch(() => null) : null;
-  const NO_SAVE = 'Saving files is not available in this view. Open this page from your own Claude account, in a browser on a computer.';
+  const NO_SAVE = 'L\u2019enregistrement de fichiers n\u2019est pas disponible dans cette vue. Ouvrez cette page depuis votre propre compte Claude, dans un navigateur sur ordinateur.';
   let canSave = true;
   if (downloads) downloads.then(dl => { if (!dl) { canSave = false; if (state.result) renderResult(false); } });
 
@@ -1526,26 +1546,26 @@ const Engine = (() => {
         const dl = await downloads;
         if (!dl) { canSave = false; renderResult(false); return; }
         await dl.save({ filename: name, data: new Blob([bytes]) });
-        say('Saved ' + name + '.');
+        say('Enregistré\u00a0: ' + name + '.');
       } else {
         const url = URL.createObjectURL(new Blob([bytes], { type }));
         const a = h('a', { href: url, download: name });
         document.body.append(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 60000);
-        say('Look for ' + name + ' in your downloads folder.');
+        say('Cherchez ' + name + ' dans votre dossier de téléchargements.');
       }
     } catch (e) {
       const code = e && e.code;
-      say(code === 'declined' ? 'Not saved. The save was cancelled.'
-        : code === 'rate_limited' ? 'A save request is already open. Answer it, then try again.'
-        : code === 'host_unavailable' ? 'This app cannot save files. Open the page in a browser on a computer.'
-        : 'The file could not be saved from this view' + (e && e.message ? ' (' + e.message + ').' : '.'));
+      say(code === 'declined' ? 'Non enregistré\u00a0: l\u2019enregistrement a été annulé.'
+        : code === 'rate_limited' ? 'Une demande d\u2019enregistrement est déjà ouverte. Répondez-y, puis réessayez.'
+        : code === 'host_unavailable' ? 'Cette application ne peut pas enregistrer de fichiers. Ouvrez la page dans un navigateur sur ordinateur.'
+        : 'Le fichier n\u2019a pas pu être enregistré depuis cette vue' + (e && e.message ? ' (' + e.message + ').' : '.'));
     } finally {
       btn.disabled = false;
     }
   }
 
-  /* ---------- comparison with a CSV from the existing program ---------- */
+  /* ---------- comparaison avec un CSV du programme actuel ---------- */
   async function openReference(file) {
     state.ref = new Uint8Array(await file.arrayBuffer());
     state.refName = file.name;
@@ -1561,20 +1581,24 @@ const Engine = (() => {
     if (!state.ref) { box.hidden = true; return; }
     const kids = [];
     if (!csvReady()) {
-      kids.push(h('div', { class: 'status' }, h('span', { class: 'pill warn', text: 'Waiting' }), h('span', { text: state.refName + ' is loaded. Convert the Excel file above and the comparison appears here.' })));
+      kids.push(h('div', { class: 'status' }, h('span', { class: 'pill warn', text: 'En attente' }), h('span', { text: state.refName + ' est chargé. Convertissez le fichier Excel ci-dessus et la comparaison s\u2019affichera ici.' })));
     } else {
       const c = Engine.compare(state.result.bytes, state.ref);
+      const rules = [c.zeros ? count(c.zeros, 'ligne sans montant retirée', 'lignes sans montant retirées') : '', c.prefixed ? 'préfixe ' + P + ' ajouté devant ' + count(c.prefixed, 'section', 'sections') : ''].filter(Boolean).join(', ');
+      const after = rules ? 'Une fois les deux règles de cette page appliquées à ' + state.refName + ' (' + rules + '), ' : '';
       if (c.verdict === 'identical') {
-        kids.push(h('div', { class: 'status' }, h('span', { class: 'pill ok', text: 'Identical' }), h('span', { text: 'This page\u2019s CSV and ' + state.refName + ' are the same, byte for byte: ' + group(c.lines) + ' lines, ' + group(c.bytes) + ' bytes.' })));
+        kids.push(h('div', { class: 'status' }, h('span', { class: 'pill ok', text: 'Identiques' }), h('span', { text: 'Le CSV de cette page et ' + state.refName + ' sont identiques, octet pour octet\u00a0: ' + group(c.lines) + ' lignes, ' + group(c.bytes) + ' octets.' })));
+      } else if (c.verdict === 'rules-only') {
+        kids.push(h('div', { class: 'status' }, h('span', { class: 'pill ok', text: 'Identiques aux règles près' }), h('span', { text: after + 'les deux fichiers ont les mêmes ' + group(c.lines) + ' lignes, dans le même ordre. Rien d\u2019autre ne diffère.' })));
       } else if (c.verdict === 'same-text') {
-        kids.push(h('div', { class: 'status' }, h('span', { class: 'pill warn', text: 'Same lines' }), h('span', { text: 'Every line matches and is in the same order, but the bytes differ. The cause is the line ends or the end of the file.' })));
+        kids.push(h('div', { class: 'status' }, h('span', { class: 'pill warn', text: 'Mêmes lignes' }), h('span', { text: 'Toutes les lignes correspondent, dans le même ordre, mais les octets diffèrent. La cause\u00a0: les fins de ligne ou la fin du fichier.' })));
       } else if (c.verdict === 'same-lines') {
-        kids.push(h('div', { class: 'status' }, h('span', { class: 'pill warn', text: 'Same lines, other order' }), h('span', { text: 'Both files hold the same ' + group(c.lines) + ' lines. The order first differs at line ' + group(c.firstDifference) + '.' })));
+        kids.push(h('div', { class: 'status' }, h('span', { class: 'pill warn', text: 'Mêmes lignes, autre ordre' }), h('span', { text: (after ? after + 'les' : 'Les') + ' deux fichiers contiennent les mêmes ' + group(c.lines) + ' lignes. L\u2019ordre diffère à partir de la ligne ' + group(c.firstDifference) + '.' })));
       } else {
-        kids.push(h('div', { class: 'status' }, h('span', { class: 'pill bad', text: 'Different' }), h('span', { text: 'This page\u2019s CSV has ' + plural(c.mineLines, 'line', 'lines') + ' and ' + state.refName + ' has ' + group(c.theirLines) + '. ' + plural(c.onlyMine, 'line is', 'lines are') + ' only in this page\u2019s CSV and ' + group(c.onlyTheirs) + ' only in the other file.' })));
+        kids.push(h('div', { class: 'status' }, h('span', { class: 'pill bad', text: 'Différents' }), h('span', { text: 'Le CSV de cette page compte ' + count(c.mineLines, 'ligne', 'lignes') + ' et ' + state.refName + ' en compte ' + group(c.theirLines) + '. ' + (after ? after + group(c.onlyMine) + ' ' + one(c.onlyMine, 'ligne n\u2019est', 'lignes ne sont') : count(c.onlyMine, 'ligne n\u2019est', 'lignes ne sont')) + ' que dans le CSV de cette page et ' + group(c.onlyTheirs) + ' que dans l\u2019autre fichier.' })));
         const cols = [];
-        if (c.mineExamples.length) cols.push(sample('Only in this page\u2019s CSV', c.mineExamples));
-        if (c.theirExamples.length) cols.push(sample('Only in ' + state.refName, c.theirExamples));
+        if (c.mineExamples.length) cols.push(sample('Seulement dans le CSV de cette page', c.mineExamples));
+        if (c.theirExamples.length) cols.push(sample('Seulement dans ' + state.refName, c.theirExamples));
         kids.push(h('div', { class: 'cmp' }, cols));
       }
     }
@@ -1582,23 +1606,25 @@ const Engine = (() => {
     box.hidden = false;
   }
 
-  /* ---------- lookup tables ---------- */
+  /* ---------- tables de correspondance ---------- */
   function removeButton(label, onClick) {
-    return on(h('button', { class: 'ghost', type: 'button', text: 'Remove', 'aria-label': 'Remove ' + label }), 'click', onClick);
+    return on(h('button', { class: 'ghost', type: 'button', text: 'Retirer', 'aria-label': 'Retirer ' + label }), 'click', onClick);
   }
-  const addedHere = (label, remove) => h('td', null, h('span', { class: 'tag', text: 'Added here' }), removeButton(label, () => { remove(); store(); renderTables(); if (state.table) run(false); }));
+  const addedHere = (label, remove) => h('td', null, h('span', { class: 'tag', text: 'Ajouté ici' }), removeButton(label, () => { remove(); store(); renderTables(); if (state.table) run(false); }));
 
   function renderTables() {
     const jr = [];
-    for (const [code, j] of Object.entries(state.additions.journals)) jr.push(h('tr', null, h('td', { class: 'mono', text: code || '(blank)' }), h('td', { class: 'mono', text: j }), addedHere(code, () => { delete state.additions.journals[code]; })));
-    for (const [code, j] of Object.entries(Engine.journals)) jr.push(h('tr', null, h('td', { class: code ? 'mono' : 'quiet', text: code || '(blank cell)' }), h('td', { class: 'mono', text: j }), h('td')));
+    for (const [code, j] of Object.entries(state.additions.journals)) jr.push(h('tr', null, h('td', { class: 'mono', text: code || '(vide)' }), h('td', { class: 'mono', text: j }), addedHere(code, () => { delete state.additions.journals[code]; })));
+    for (const [code, j] of Object.entries(Engine.journals)) jr.push(h('tr', null, h('td', { class: code ? 'mono' : 'quiet', text: code || '(cellule vide)' }), h('td', { class: 'mono', text: j }), h('td')));
     $('journals-body').replaceChildren(...jr);
 
     const cr = [];
-    for (const [code, to] of Object.entries(state.additions.recodes)) cr.push(h('tr', null, h('td', { class: 'mono', text: code }), h('td', { class: 'mono', text: to }), addedHere(code, () => { delete state.additions.recodes[code]; })));
-    for (const [code, to] of Object.entries(Engine.recodes)) cr.push(h('tr', null, h('td', { class: 'mono', text: code }), h('td', { class: 'mono', text: to }), h('td')));
+    for (const [code, to] of Object.entries(state.additions.recodes)) cr.push(h('tr', null, h('td', { class: 'mono', text: code }), h('td', { class: 'mono', text: P + to }), addedHere(code, () => { delete state.additions.recodes[code]; })));
+    for (const [code, to] of Object.entries(Engine.recodes)) cr.push(h('tr', null, h('td', { class: 'mono', text: code }), h('td', { class: 'mono', text: P + to }), h('td')));
     $('recodes-body').replaceChildren(...cr);
-    $('departments-note').textContent = 'Kept as they are: ' + Engine.departments.join(', ') + '.';
+    const note = ['Les autres sections connues gardent leur code et reçoivent le préfixe ', h('span', { class: 'nb', text: P }), '\u00a0: '];
+    Engine.departments.forEach((d, i) => { if (i) note.push(', '); note.push(h('span', { class: 'nb', text: d })); });      /* un code ne se coupe pas en fin de ligne */
+    $('departments-note').replaceChildren(...note, '.');
 
     const ar = [];
     for (const [g, a] of Object.entries(state.additions.accounts)) {
@@ -1614,10 +1640,10 @@ const Engine = (() => {
     let shown = 0;
     for (const tr of $('accounts-body').children) { const hit = !needle || tr.dataset.find.toLowerCase().includes(needle); tr.hidden = !hit; if (hit) shown++; }
     const added = Object.keys(state.additions.accounts).length, all = Engine.accounts.size + added;
-    $('accounts-count').textContent = (needle ? group(shown) + ' of ' : '') + plural(all, 'account', 'accounts') + (added ? ', ' + group(added) + ' added in this browser' : '');
+    $('accounts-count').textContent = (needle ? group(shown) + ' sur ' : '') + count(all, 'compte', 'comptes') + (added ? ', dont ' + count(added, 'ajouté', 'ajoutés') + ' dans ce navigateur' : '');
   }
 
-  /* ---------- start ---------- */
+  /* ---------- démarrage ---------- */
   function start(saved) {
     const add = (saved && saved.additions) ? cleanAdditions(saved.additions) : readStored();
     if (add) state.additions = add;
@@ -1629,7 +1655,7 @@ const Engine = (() => {
   wire($('drop-ref'), $('file-ref'), openReference);
   $('filter-accounts').addEventListener('input', e => { state.filter = e.target.value; applyFilter(); });
 
-  /* pointing at a cell of the example row lights up the part of the CSV line it feeds */
+  /* pointer une cellule de la ligne d'exemple éclaire la partie de la ligne de CSV qu'elle alimente */
   for (const el of document.querySelectorAll('[data-k]')) {
     const light = lit => { for (const x of document.querySelectorAll('[data-k="' + el.dataset.k + '"]')) x.classList.toggle('hl', lit); };
     el.addEventListener('mouseenter', () => light(true));

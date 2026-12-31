@@ -1,9 +1,9 @@
-# GL converter
+# Convertisseur GL
 
-One page that turns the monthly general ledger export (Excel) into the semicolon CSV used for integration.
+Une page qui transforme l'export mensuel du grand livre (Excel) en CSV à points-virgules pour l'intégration.
 
-- Open `index.html` in a browser, or the GitHub Pages link of this repository.
-- Drop the month's Excel export. The page makes the corrections, lets you save the 10-column integration file, and saves the CSV.
-- Everything runs in the browser. The file you drop is not uploaded anywhere.
+- Ouvrez `index.html` dans un navigateur, ou le lien GitHub Pages de ce dépôt.
+- Déposez l'export Excel du mois. La page fait les corrections, permet d'enregistrer le fichier d'intégration à 10 colonnes, puis enregistre le CSV.
+- Tout se passe dans le navigateur. Le fichier déposé n'est envoyé nulle part.
 
-The rules, the lookup tables and how they were checked are described on the page itself.
+Les règles, les tables de correspondance et la façon dont elles ont été vérifiées sont décrites sur la page elle-même.
